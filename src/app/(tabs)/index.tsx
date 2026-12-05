@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/Text';
@@ -20,6 +20,9 @@ export default function DiscoverScreen() {
   const { spots, source, loading, error, reload } = useCampus();
   const { filters, updateFilters } = useFilters();
   const now = useNow();
+  // The sample-data notice starts as a popup; tapping it shrinks it to a small info icon (and back).
+  const [noticeOpen, setNoticeOpen] = useState(true);
+  const showNotice = source === 'sample';
 
   const results = useMemo(() => filterSpots(spots, filters, now), [spots, filters, now]);
   const advancedCount = countAdvancedFilters(filters);
@@ -62,16 +65,33 @@ export default function DiscoverScreen() {
         <Chip label="Open now" icon="time-outline" selected={filters.openNow} onPress={() => updateFilters({ openNow: !filters.openNow })} />
       </ScrollView>
 
-      {source === 'sample' && (
-        <View style={styles.notice}>
+      {showNotice && noticeOpen && (
+        <Pressable
+          onPress={() => setNoticeOpen(false)}
+          accessibilityRole="button"
+          accessibilityLabel="Sample data notice. Tap to minimize."
+          style={({ pressed }) => [styles.notice, pressed && styles.pressed]}>
           <Ionicons name="information-circle-outline" size={16} color={colors.primary} />
           <Text style={styles.noticeText}>Sample data. Hours and rooms are placeholders until confirmed on campus.</Text>
-        </View>
+          <Ionicons name="chevron-up" size={16} color={colors.primary} />
+        </Pressable>
       )}
 
-      <Text style={font.caption}>
-        {results.length} {results.length === 1 ? 'spot matches' : 'spots match'} right now
-      </Text>
+      <View style={styles.captionRow}>
+        <Text style={[font.caption, styles.captionText]}>
+          {results.length} {results.length === 1 ? 'spot matches' : 'spots match'} right now
+        </Text>
+        {showNotice && !noticeOpen && (
+          <Pressable
+            onPress={() => setNoticeOpen(true)}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel="Show sample data notice"
+            style={({ pressed }) => [styles.infoButton, pressed && styles.pressed]}>
+            <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 
@@ -125,7 +145,23 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderRadius: radius.md,
     backgroundColor: colors.primaryLight,
+    shadowColor: colors.shadow,
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
   },
   noticeText: { flex: 1, fontSize: 13, color: colors.primary },
+  pressed: { opacity: 0.6 },
+  captionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  captionText: { flex: 1 },
+  infoButton: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: colors.primaryLight,
+  },
   emptyText: { ...font.caption, textAlign: 'center', padding: spacing.xl },
 });

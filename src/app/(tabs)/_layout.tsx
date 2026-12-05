@@ -20,6 +20,9 @@ export default function TabsLayout() {
       screenOptions={{
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
+        headerStyle: { backgroundColor: colors.background },
+        headerShadowVisible: false,
         headerTitleStyle: { color: colors.text },
         sceneStyle: { backgroundColor: colors.background },
       }}

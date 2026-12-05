@@ -4,12 +4,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 
-import { NOISE_LABELS } from '@/constants/labels';
+import { noiseLabel } from '@/constants/labels';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useSaved } from '@/state/AppProviders';
 import type { Spot } from '@/types/spot';
 import { openStatus } from '@/utils/hours';
-import { Badge, noiseTone } from './Badge';
+import { Badge, NoiseBadge } from './Badge';
 import { BusyBadge } from './BusyBadge';
 import { SpotPhoto } from './SpotPhoto';
 
@@ -32,7 +32,7 @@ export function SpotCard({ spot, now }: Props) {
         style={({ pressed }) => [styles.main, pressed && styles.pressed]}
         onPress={() => router.push({ pathname: '/spot/[id]', params: { id: spot.id } })}
         accessibilityRole="button"
-        accessibilityLabel={`${spot.name}, ${NOISE_LABELS[spot.noise]}, ${status.label}`}
+        accessibilityLabel={`${spot.name}, ${noiseLabel(spot.noise)}, ${status.label}`}
       >
         <SpotPhoto url={spot.photoUrl} category={spot.category} style={styles.photo} />
         <View style={styles.body}>
@@ -46,7 +46,7 @@ export function SpotCard({ spot, now }: Props) {
           </View>
           <View style={styles.badges}>
             <BusyBadge occupancy={spot.busyByHour[now.getHours()] ?? 0} />
-            <Badge label={NOISE_LABELS[spot.noise]} tone={noiseTone[spot.noise]} />
+            <NoiseBadge noise={spot.noise} />
             <Badge label={status.label} tone={status.open ? 'success' : 'neutral'} />
             <Text style={styles.walk}>{spot.walkMinutesFromMainGate} min walk</Text>
           </View>

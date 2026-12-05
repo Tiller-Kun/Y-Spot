@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Text } from '@/components/Text';
 
 import { Chip } from '@/components/Chip';
-import { NOISE_LABELS, NOISE_LEVELS } from '@/constants/labels';
+import { NOISE_DISPLAY_LEVELS, noiseStyles } from '@/constants/labels';
 import { colors, font, radius, spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/useNow';
 import { useCampus, useFilters } from '@/state/AppProviders';
@@ -34,12 +34,12 @@ export default function FiltersScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <Section title="Noise level" hint="Show spots up to this loud">
           <View style={styles.wrap}>
-            {NOISE_LEVELS.map((level) => (
+            {NOISE_DISPLAY_LEVELS.map(({ level, maxNoise }) => (
               <Chip
                 key={level}
-                label={NOISE_LABELS[level]}
-                selected={filters.maxNoise === level}
-                onPress={() => updateFilters({ maxNoise: level })}
+                label={noiseStyles[level].label}
+                selected={filters.maxNoise === maxNoise}
+                onPress={() => updateFilters({ maxNoise })}
               />
             ))}
           </View>

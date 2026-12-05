@@ -21,6 +21,18 @@ export const colors = {
   shadow: '#000000',
 } as const;
 
+// Noise badges: one violet family at rising strength (quietest = outline only).
+// Kept off red/green because green already means "open" and "seats" here.
+// The app is dark-only (app.json userInterfaceStyle), so these are the dark values;
+// light-mode values can sit next to them under a `light` key later.
+export const noiseColors = {
+  dark: {
+    silent: { bg: 'transparent', fg: '#C4B5FD', border: '#6D5BD0' },
+    quiet: { bg: '#2E2756', fg: '#C4B5FD' },
+    talking: { bg: '#8B7CF6', fg: '#14112A' },
+  },
+} as const;
+
 export const spacing = {
   xs: 4,
   sm: 8,

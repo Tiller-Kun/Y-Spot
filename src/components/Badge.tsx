@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 
+import { noiseStyles, toNoiseDisplay } from '@/constants/labels';
 import { colors, radius, spacing } from '@/constants/theme';
 import type { NoiseLevel } from '@/types/spot';
 
@@ -16,28 +17,29 @@ const toneColors: Record<BadgeTone, { bg: string; fg: string }> = {
   danger: { bg: colors.dangerBg, fg: colors.danger },
 };
 
-export const noiseTone: Record<NoiseLevel, BadgeTone> = {
-  silent: 'danger',
-  quiet: 'danger',
-  moderate: 'warning',
-  lively: 'success',
-};
-
 interface Props {
   label: string;
   tone?: BadgeTone;
   icon?: keyof typeof Ionicons.glyphMap;
+  /** Custom colors instead of a tone. A border keeps the badge the same outer size. */
+  palette?: { bg: string; fg: string; border?: string };
 }
 
 /** Short few-word label like "Quiet" or "Power outlets". */
-export function Badge({ label, tone = 'neutral', icon }: Props) {
-  const { bg, fg } = toneColors[tone];
+export function Badge({ label, tone = 'neutral', icon, palette }: Props) {
+  const { bg, fg, border }: { bg: string; fg: string; border?: string } = palette ?? toneColors[tone];
   return (
-    <View style={[styles.badge, { backgroundColor: bg }]}>
+    <View style={[styles.badge, { backgroundColor: bg }, border ? [styles.bordered, { borderColor: border }] : null]}>
       {icon && <Ionicons name={icon} size={16} color={fg} />}
       <Text style={[styles.label, { color: fg }]}>{label}</Text>
     </View>
   );
+}
+
+/** Noise level badge: violet at rising strength, with a speaker icon. */
+export function NoiseBadge({ noise }: { noise: NoiseLevel }) {
+  const style = noiseStyles[toNoiseDisplay(noise)];
+  return <Badge label={style.label} icon={style.icon} palette={style.dark} />;
 }
 
 const styles = StyleSheet.create({
@@ -49,5 +51,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radius.sm,
   },
+  // 1px border, with 1px less padding so the badge doesn't grow.
+  bordered: { borderWidth: 1, paddingHorizontal: spacing.md - 1, paddingVertical: 5 },
   label: { fontSize: 14, fontWeight: '600' },
 });

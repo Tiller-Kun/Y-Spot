@@ -1,3 +1,6 @@
+import type Ionicons from '@expo/vector-icons/Ionicons';
+
+import { noiseColors } from '@/constants/theme';
 import type { AccessRule, Intent, NoiseLevel, SpotCategory } from '@/types/spot';
 
 // All user-facing wording for badges and filters lives here so it can be
@@ -13,12 +16,44 @@ export const INTENT_OPTIONS: { value: Intent | 'all'; label: string }[] = [
 /** Ordered quietest to loudest; the filters rely on this order. */
 export const NOISE_LEVELS: NoiseLevel[] = ['silent', 'quiet', 'moderate', 'lively'];
 
-export const NOISE_LABELS: Record<NoiseLevel, string> = {
-  silent: 'Silent',
-  quiet: 'Quiet',
-  moderate: 'Moderate Volume',
-  lively: 'Talking OK',
+/**
+ * The UI shows three noise levels; the data keeps four. "moderate" is shown as
+ * "Talking OK" here only, so undoing it is a one-line change in toNoiseDisplay.
+ */
+export type NoiseDisplayLevel = 'silent' | 'quiet' | 'talking';
+
+export function toNoiseDisplay(noise: NoiseLevel): NoiseDisplayLevel {
+  switch (noise) {
+    case 'silent':
+      return 'silent';
+    case 'quiet':
+      return 'quiet';
+    case 'moderate':
+    case 'lively':
+      return 'talking';
+  }
+}
+
+/** Quietest to loudest, with the loudest raw level each display level covers (for the noise filter). */
+export const NOISE_DISPLAY_LEVELS: { level: NoiseDisplayLevel; maxNoise: NoiseLevel }[] = [
+  { level: 'silent', maxNoise: 'silent' },
+  { level: 'quiet', maxNoise: 'quiet' },
+  { level: 'talking', maxNoise: 'lively' },
+];
+
+/** Single source for how each noise level looks: label, icon and colors. */
+export const noiseStyles: Record<
+  NoiseDisplayLevel,
+  { label: string; icon: keyof typeof Ionicons.glyphMap; dark: { bg: string; fg: string; border?: string } }
+> = {
+  silent: { label: 'Silent', icon: 'volume-mute-outline', dark: noiseColors.dark.silent },
+  quiet: { label: 'Quiet', icon: 'volume-low-outline', dark: noiseColors.dark.quiet },
+  talking: { label: 'Talking OK', icon: 'volume-medium-outline', dark: noiseColors.dark.talking },
 };
+
+export function noiseLabel(noise: NoiseLevel): string {
+  return noiseStyles[toNoiseDisplay(noise)].label;
+}
 
 export const CATEGORY_LABELS: Record<SpotCategory, string> = {
   library: 'Library',

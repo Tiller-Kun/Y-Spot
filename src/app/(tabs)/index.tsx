@@ -14,6 +14,7 @@ import { colors, font, radius, spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/useNow';
 import { useCampus, useFilters } from '@/state/AppProviders';
 import { countAdvancedFilters, filterSpots } from '@/utils/filterSpots';
+import { isOpenAt } from '@/utils/hours';
 
 // DISCOVERY: the home screen shows where you can study right away, with no login or popups.
 export default function DiscoverScreen() {
@@ -25,6 +26,7 @@ export default function DiscoverScreen() {
   const showNotice = source === 'sample';
 
   const results = useMemo(() => filterSpots(spots, filters, now), [spots, filters, now]);
+  const openCount = useMemo(() => results.filter((s) => isOpenAt(s.hours, now)).length, [results, now]);
   const advancedCount = countAdvancedFilters(filters);
 
   const header = (
@@ -79,7 +81,7 @@ export default function DiscoverScreen() {
 
       <View style={styles.captionRow}>
         <Text style={[font.caption, styles.captionText]}>
-          {results.length} {results.length === 1 ? 'spot matches' : 'spots match'} right now
+          {results.length} {results.length === 1 ? 'spot' : 'spots'} · {openCount} open now
         </Text>
         {showNotice && !noticeOpen && (
           <Pressable

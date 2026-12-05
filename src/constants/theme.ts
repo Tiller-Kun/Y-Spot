@@ -1,22 +1,24 @@
-// White and blue, kept simple to avoid information overload.
+// Deep navy dark theme: dark backgrounds, lighter raised surfaces for cards and chips,
+// and soft periwinkle/gold accents so nothing glares.
 
 export const colors = {
-  primary: '#1B3C73',
-  primaryLight: '#E8EEF8',
-  accent: '#F5B400',
-  background: '#F5F7FB',
-  surface: '#FFFFFF',
-  text: '#14213D',
-  textMuted: '#5B6478',
-  border: '#DDE3EE',
-  success: '#1F7A45',
-  successBg: '#E3F4EA',
-  warning: '#8A5A00',
-  warningBg: '#FFF4D6',
-  danger: '#A63D28',
-  dangerBg: '#FBE7E2',
-  mapBackground: '#DCE6F5',
-  mapRoad: '#C3D2EA',
+  primary: '#8FB4FF', // soft periwinkle: accents, selected chips, primary buttons
+  primaryLight: '#1F2B47', // tinted panel behind primary-colored text
+  accent: '#F4C766',
+  background: '#0D111C',
+  surface: '#1A2134', // cards, chips, inputs: a lighter shade over the background
+  text: '#E9EDF7',
+  textMuted: '#98A2BA',
+  border: '#2B3550',
+  success: '#6BD6A0',
+  successBg: '#16352A',
+  warning: '#F2C46B',
+  warningBg: '#3A2E15',
+  danger: '#FF8F7A',
+  dangerBg: '#3E1F1B',
+  mapBackground: '#141B2D',
+  mapRoad: '#27324D',
+  shadow: '#000000',
 } as const;
 
 export const spacing = {

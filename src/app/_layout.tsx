@@ -9,10 +9,12 @@ export default function RootLayout() {
   return (
     <AppProviders>
       <StartupGate>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <Stack
           screenOptions={{
             headerTintColor: colors.primary,
+            headerStyle: { backgroundColor: colors.background },
+            headerShadowVisible: false,
             headerTitleStyle: { color: colors.text },
             contentStyle: { backgroundColor: colors.background },
           }}

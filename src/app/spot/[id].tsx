@@ -4,11 +4,11 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 
-import { Badge, noiseTone } from '@/components/Badge';
+import { Badge, NoiseBadge } from '@/components/Badge';
 import { BusyBadge } from '@/components/BusyBadge';
 import { EmptyState } from '@/components/ScreenStates';
 import { SpotPhoto } from '@/components/SpotPhoto';
-import { ACCESS_LABELS, CATEGORY_LABELS, NOISE_LABELS } from '@/constants/labels';
+import { ACCESS_LABELS, CATEGORY_LABELS } from '@/constants/labels';
 import { colors, font, radius, spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/useNow';
 import { useCampus, useSaved } from '@/state/AppProviders';
@@ -66,7 +66,7 @@ export default function SpotDetailScreen() {
           </Text>
           <View style={styles.badges}>
             <BusyBadge occupancy={spot.busyByHour[now.getHours()] ?? 0} />
-            <Badge label={NOISE_LABELS[spot.noise]} tone={noiseTone[spot.noise]} icon="volume-medium-outline" />
+            <NoiseBadge noise={spot.noise} />
             <Badge label={status.label} tone={status.open ? 'success' : 'neutral'} icon="time-outline" />
             <Badge label={ACCESS_LABELS[spot.access]} tone={spot.access === 'open' ? 'info' : 'warning'} icon="key-outline" />
             <Badge

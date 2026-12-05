@@ -5,9 +5,8 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 
-import { Badge, noiseTone } from '@/components/Badge';
+import { NoiseBadge } from '@/components/Badge';
 import { LoadingState } from '@/components/ScreenStates';
-import { NOISE_LABELS } from '@/constants/labels';
 import { colors, font, radius, spacing } from '@/constants/theme';
 import { useCampus } from '@/state/AppProviders';
 
@@ -85,7 +84,7 @@ export default function MapScreen() {
                     {s.walkMinutesFromMainGate} min walk · {s.entranceHint}
                   </Text>
                 </View>
-                <Badge label={NOISE_LABELS[s.noise]} tone={noiseTone[s.noise]} />
+                <NoiseBadge noise={s.noise} />
                 <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
               </Pressable>
             ))}

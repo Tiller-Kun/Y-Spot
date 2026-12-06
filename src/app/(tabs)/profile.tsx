@@ -9,12 +9,12 @@ import { useCampus, usePrivacy, type PrivacyPrefs } from '@/state/AppProviders';
 const PRIVACY_ROWS: { key: keyof PrivacyPrefs; title: string; body: string }[] = [
   {
     key: 'shareRecommendations',
-    title: 'Share my recommended spots',
+    title: 'Share My Recommended Spots',
     body: 'Let other students see spots you recommend.',
   },
   {
     key: 'shareLocationWithFriends',
-    title: 'Friend location',
+    title: 'Friend Location',
     body: 'Let friends see which study spot you’re at.',
   },
 ];

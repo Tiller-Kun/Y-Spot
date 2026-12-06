@@ -4,6 +4,7 @@ import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, TextInput, V
 import { Text } from '@/components/Text';
 
 import { EmptyState } from '@/components/ScreenStates';
+import { RecentlyStudied } from '@/components/RecentlyStudied';
 import { SpotCard } from '@/components/SpotCard';
 import { colors, font, radius, spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/useNow';
@@ -22,9 +23,14 @@ export default function SavedScreen() {
       keyExtractor={(s) => s.id}
       renderItem={({ item }) => <SpotCard spot={item} now={now} />}
       ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
-      ListHeaderComponent={savedSpots.length ? <Text style={[font.heading, styles.heading]}>Your spots</Text> : undefined}
+      ListHeaderComponent={
+        <>
+          <RecentlyStudied now={now} />
+          {savedSpots.length > 0 && <Text style={[font.heading, styles.heading]}>Your Spots</Text>}
+        </>
+      }
       ListEmptyComponent={
-        <EmptyState icon="star-outline" title="No saved spots yet" body="Tap the star on any spot to keep it here." />
+        <EmptyState icon="star-outline" title="No Saved Spots Yet" body="Tap the star on any spot to keep it here." />
       }
       ListFooterComponent={<ShareSpotCard />}
       contentContainerStyle={styles.list}
@@ -62,7 +68,7 @@ function ShareSpotCard() {
 
   return (
     <View style={styles.share}>
-      <Text style={font.heading}>Share a spot</Text>
+      <Text style={font.heading}>Share A Spot</Text>
       <Text style={font.caption}>Tell us about a spot we missed.</Text>
       <TextInput
         value={name}

@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
 import { colors } from "@/constants/theme";
+import { HeaderBackButton } from "@/components/HeaderBackButton";
 import { StartupGate } from "@/components/StartupGate";
 import { AppProviders } from "@/state/AppProviders";
 
@@ -12,7 +13,7 @@ export default function RootLayout() {
         <StatusBar style="light" />
         <Stack
           screenOptions={{
-            headerTintColor: colors.primary,
+            headerTintColor: colors.text, // white back button and header icons
             headerStyle: { backgroundColor: colors.background },
             headerShadowVisible: false,
             headerTitleStyle: { color: colors.text },
@@ -22,11 +23,11 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen
             name="spot/[id]"
-            options={{ title: "", headerBackTitle: "Back" }}
+            options={{ title: "", headerBackVisible: false, headerLeft: () => <HeaderBackButton /> }}
           />
           <Stack.Screen
             name="select/[id]"
-            options={{ title: "Select spot", presentation: "modal" }}
+            options={{ title: "Select Spot", presentation: "modal" }}
           />
           <Stack.Screen
             name="filters"

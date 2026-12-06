@@ -4,7 +4,8 @@
 export type Intent = 'focus' | 'group' | 'relax';
 export type NoiseLevel = 'silent' | 'quiet' | 'moderate' | 'lively';
 export type SpotCategory = 'library' | 'lounge' | 'outdoor' | 'cafe' | 'classroom';
-export type AccessRule = 'open' | 'student_id' | 'reservation';
+/** `residents_only`: card access for people living in the building (e.g. dorms); others can't get in. */
+export type AccessRule = 'open' | 'student_id' | 'reservation' | 'residents_only';
 
 /** 24-hour "HH:MM". `close` may be "24:00"; ranges past midnight are not supported yet. */
 export interface TimeRange {

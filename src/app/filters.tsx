@@ -32,7 +32,7 @@ export default function FiltersScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Section title="Noise level" hint="Show spots up to this loud">
+        <Section title="Noise Level" hint="Show spots up to this loud">
           <View style={styles.wrap}>
             {NOISE_DISPLAY_LEVELS.map(({ level, maxNoise }) => (
               <Chip
@@ -45,7 +45,7 @@ export default function FiltersScreen() {
           </View>
         </Section>
 
-        <Section title="Group size">
+        <Section title="Group Size">
           <View style={styles.stepper}>
             <StepButton label="−" onPress={() => updateFilters({ groupSize: Math.max(1, filters.groupSize - 1) })} />
             <Text style={styles.stepValue}>{filters.groupSize}</Text>
@@ -67,7 +67,7 @@ export default function FiltersScreen() {
         </Section>
 
         {departments.length > 0 && (
-          <Section title="Nearby department">
+          <Section title="Nearby Department">
             <View style={styles.wrap}>
               <Chip label="Any" selected={filters.department === null} onPress={() => updateFilters({ department: null })} />
               {departments.map((d) => (
@@ -78,7 +78,7 @@ export default function FiltersScreen() {
         )}
 
         <Pressable onPress={resetFilters} accessibilityRole="button">
-          <Text style={styles.reset}>Reset all filters</Text>
+          <Text style={styles.reset}>Reset All Filters</Text>
         </Pressable>
       </ScrollView>
 

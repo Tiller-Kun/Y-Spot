@@ -67,6 +67,7 @@ export const ACCESS_LABELS: Record<AccessRule, string> = {
   open: 'Open to everyone',
   student_id: 'Student ID needed',
   reservation: 'Reservation required',
+  residents_only: 'Residents only (card access)',
 };
 
 /** Three levels (green / yellow / red) so the badge reads at a glance. */

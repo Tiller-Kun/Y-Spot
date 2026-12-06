@@ -32,7 +32,7 @@ export default function SpotDetailScreen() {
 
   const spot = getSpot(id);
   if (!spot) {
-    return <EmptyState icon="help-circle-outline" title="Spot not found" body="It may have been removed or renamed." />;
+    return <EmptyState icon="help-circle-outline" title="Spot Not Found" body="It may have been removed or renamed." />;
   }
 
   const building = getBuilding(spot.buildingId);
@@ -76,17 +76,17 @@ export default function SpotDetailScreen() {
             />
           </View>
           <Text style={font.caption}>Estimated typical pattern, not live data.</Text>
-          {!spot.verified && <Text style={styles.unverified}>Details not yet confirmed on campus.</Text>}
         </View>
 
-        <Card title="Getting there">
+        <Card title="Getting There">
           <Row icon="walk-outline" text={`${spot.walkMinutesFromMainGate} min walk from the main gate`} />
           <Row icon="enter-outline" text={spot.entranceHint} />
           <Row icon="layers-outline" text={`Floor: ${spot.floor}`} />
-          <Text style={font.body}>{spot.directions}</Text>
+          {/* Directions are optional; the map shows where the spot is. */}
+          {spot.directions.trim() !== '' && <Text style={font.body}>{spot.directions}</Text>}
         </Card>
 
-        <Card title="Before you go">
+        <Card title="Before You Go">
           <Row icon="calendar-outline" text={`Weekdays ${formatRange(spot.hours.weekdays)}`} />
           <Row icon="calendar-outline" text={`Weekends ${formatRange(spot.hours.weekends)}`} />
           {(Object.keys(AMENITY_LABELS) as (keyof Amenities)[]).map((key) => (
@@ -151,7 +151,6 @@ const styles = StyleSheet.create({
   hero: { height: 200 },
   block: { paddingHorizontal: spacing.lg, gap: spacing.sm },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  unverified: { fontSize: 12, color: colors.warning },
   card: {
     marginHorizontal: spacing.lg,
     padding: spacing.lg,

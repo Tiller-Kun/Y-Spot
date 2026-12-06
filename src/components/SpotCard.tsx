@@ -48,6 +48,7 @@ export function SpotCard({ spot, now }: Props) {
             <BusyBadge occupancy={spot.busyByHour[now.getHours()] ?? 0} />
             <NoiseBadge noise={spot.noise} />
             <Badge label={status.label} tone={status.open ? 'success' : 'neutral'} />
+            {spot.access === 'residents_only' && <Badge label="Residents only" tone="warning" icon="lock-closed-outline" />}
             <Text style={styles.walk}>{spot.walkMinutesFromMainGate} min walk</Text>
           </View>
         </View>

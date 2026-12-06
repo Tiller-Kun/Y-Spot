@@ -31,7 +31,7 @@ export default function DiscoverScreen() {
 
   const header = (
     <View style={styles.header}>
-      <Text style={font.title}>Where do you want to study?</Text>
+      <Text style={font.title}>Where Do You Want To Study?</Text>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
         {INTENT_OPTIONS.map((option) => (
@@ -64,7 +64,7 @@ export default function DiscoverScreen() {
           selected={advancedCount > 0}
           onPress={() => router.push('/filters')}
         />
-        <Chip label="Open now" icon="time-outline" selected={filters.openNow} onPress={() => updateFilters({ openNow: !filters.openNow })} />
+        <Chip label="Open Now" icon="time-outline" selected={filters.openNow} onPress={() => updateFilters({ openNow: !filters.openNow })} />
       </ScrollView>
 
       {showNotice && noticeOpen && (

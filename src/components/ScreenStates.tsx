@@ -19,7 +19,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
       <Ionicons name="cloud-offline-outline" size={32} color={colors.textMuted} />
       <Text style={styles.text}>{message}</Text>
       <Pressable onPress={onRetry} accessibilityRole="button">
-        <Text style={styles.link}>Try again</Text>
+        <Text style={styles.link}>Try Again</Text>
       </Pressable>
     </View>
   );

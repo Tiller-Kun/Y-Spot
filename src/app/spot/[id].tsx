@@ -57,7 +57,7 @@ export default function SpotDetailScreen() {
         }}
       />
       <ScrollView contentContainerStyle={styles.content}>
-        <SpotPhoto url={spot.photoUrl} category={spot.category} style={styles.hero} />
+        <SpotPhoto spotId={spot.id} url={spot.photoUrl} category={spot.category} style={styles.hero} />
 
         <View style={styles.block}>
           <Text style={font.title}>{spot.name}</Text>

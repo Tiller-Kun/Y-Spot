@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors } from '@/constants/theme';
+import { spotPhotos } from '@/data/spotPhotos';
 import type { SpotCategory } from '@/types/spot';
 
 const categoryIcon: Record<SpotCategory, keyof typeof Ionicons.glyphMap> = {
@@ -13,17 +14,20 @@ const categoryIcon: Record<SpotCategory, keyof typeof Ionicons.glyphMap> = {
 };
 
 interface Props {
+  /** Used to find a photo bundled in assets/spots/. */
+  spotId: string;
   url: string | null;
   category: SpotCategory;
   style?: StyleProp<ViewStyle>;
 }
 
-/** Spot photo, or a category icon until real photos are uploaded. */
-export function SpotPhoto({ url, category, style }: Props) {
-  if (url) {
+/** The spot's bundled photo, else its photoUrl, else a category icon. */
+export function SpotPhoto({ spotId, url, category, style }: Props) {
+  const source = spotPhotos[spotId] ?? (url ? { uri: url } : null);
+  if (source) {
     return (
       <View style={[styles.frame, style]}>
-        <Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        <Image source={source} style={StyleSheet.absoluteFill} resizeMode="cover" />
       </View>
     );
   }

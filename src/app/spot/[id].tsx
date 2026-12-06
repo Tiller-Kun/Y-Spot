@@ -13,7 +13,7 @@ import { colors, font, radius, spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/useNow';
 import { useCampus, useSaved } from '@/state/AppProviders';
 import type { Amenities } from '@/types/spot';
-import { formatRange, openStatus } from '@/utils/hours';
+import { formatRange, openStatus, openStatusTone } from '@/utils/hours';
 
 const AMENITY_LABELS: Record<keyof Amenities, string> = {
   outlets: 'Power outlets',
@@ -67,7 +67,7 @@ export default function SpotDetailScreen() {
           <View style={styles.badges}>
             <BusyBadge occupancy={spot.busyByHour[now.getHours()] ?? 0} />
             <NoiseBadge noise={spot.noise} />
-            <Badge label={status.label} tone={status.open ? 'success' : 'neutral'} icon="time-outline" />
+            <Badge label={status.label} tone={openStatusTone(status)} icon="time-outline" />
             <Badge label={ACCESS_LABELS[spot.access]} tone={spot.access === 'open' ? 'info' : 'warning'} icon="key-outline" />
             <Badge
               label={spot.groupSize.max === 1 ? 'Solo seats' : `Up to ${spot.groupSize.max} people`}

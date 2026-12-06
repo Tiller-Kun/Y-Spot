@@ -13,4 +13,7 @@ export const sampleBuildings: Building[] = [
   { id: 'yonsei-samsung-library', name: 'Yonsei-Samsung Library', nameKo: '학술정보관', mapX: 0.26, mapY: 0.56 },
   { id: 'baekyang-nuri', name: 'Baekyang Nuri', nameKo: '백양누리', mapX: 0.78, mapY: 0.66 },
   { id: 'widang-hall', name: 'Widang Hall', nameKo: '위당관', mapX: 0.26, mapY: 0.8 },
+  // Positions to confirm: placed where they don't overlap other markers.
+  { id: 'eagle-statue', name: 'Eagle Statue', nameKo: '독수리상', mapX: 0.62, mapY: 0.24 },
+  { id: 'alumni-plaza', name: 'Alumni Plaza', nameKo: '동문광장', mapX: 0.5, mapY: 0.7 },
 ];

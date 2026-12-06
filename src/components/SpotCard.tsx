@@ -8,7 +8,7 @@ import { noiseLabel } from '@/constants/labels';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useSaved } from '@/state/AppProviders';
 import type { Spot } from '@/types/spot';
-import { openStatus } from '@/utils/hours';
+import { openStatus, openStatusTone } from '@/utils/hours';
 import { Badge, NoiseBadge } from './Badge';
 import { BusyBadge } from './BusyBadge';
 import { SpotPhoto } from './SpotPhoto';
@@ -47,7 +47,7 @@ export function SpotCard({ spot, now }: Props) {
           <View style={styles.badges}>
             <BusyBadge occupancy={spot.busyByHour[now.getHours()] ?? 0} />
             <NoiseBadge noise={spot.noise} />
-            <Badge label={status.label} tone={status.open ? 'success' : 'neutral'} />
+            <Badge label={status.label} tone={openStatusTone(status)} />
             {spot.access === 'residents_only' && <Badge label="Residents only" tone="warning" icon="lock-closed-outline" />}
             <Text style={styles.walk}>{spot.walkMinutesFromMainGate} min walk</Text>
           </View>

@@ -1,45 +1,128 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/ScreenStates';
 import { Text } from '@/components/Text';
 import { colors, font, radius, spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/useNow';
-import { keepPhotoOnDevice } from '@/services/photos';
+import { useRemotePhotos } from '@/hooks/useRemotePhotos';
+import { blurMethod, blurPhoto, discardPhoto, PhotoBlurError } from '@/services/photoBlur';
+import { newPhotoId, uploadSpotPhoto } from '@/services/photos';
 import { useCampus } from '@/state/AppProviders';
-import { usePhotos } from '@/state/PhotosProvider';
+import { usePhotos, type SharedPhoto } from '@/state/PhotosProvider';
 import { timeAgo } from '@/utils/time';
 
 const PHOTO_RULES = [
-  'No faces or people in the frame',
+  'Avoid faces and people where you can (faces are blurred automatically)',
   'No names, ID cards, screens or documents',
   'Show the space and how full it is',
 ];
 
-const PICKER_OPTIONS = { mediaTypes: ['images'] as ImagePicker.MediaType[], quality: 0.7, exif: false };
+// quality 1: the blur step re-encodes the photo once, so don't compress it twice.
+/** Alert.alert does nothing on react-native-web, so fall back to the browser's alert there. */
+function notify(title: string, message: string) {
+  if (Platform.OS === 'web') window.alert(`${title}\n\n${message}`);
+  else Alert.alert(title, message);
+}
+
+const PICKER_OPTIONS = { mediaTypes: ['images'] as ImagePicker.MediaType[], quality: 1, exif: false };
 
 // After tapping "Select" on a spot: optionally share a photo, then see recent
 // photos of the space (a "live-ish" look at how busy it is).
 export default function SelectSpotScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getSpot } = useCampus();
-  const { photosFor, addPhoto } = usePhotos();
+  const { photosFor, addPhoto, markUploaded } = usePhotos();
   const now = useNow();
   const [agreed, setAgreed] = useState(false);
+  const [blurring, setBlurring] = useState(false);
+  /** Blurred and waiting for the user to check it before it's shared. */
+  const [preview, setPreview] = useState<SharedPhoto | null>(null);
+  /** Blurs left today with the Floutage test API, once known. */
+  const [apiRemaining, setApiRemaining] = useState<number | null>(null);
+  const method = blurMethod();
+  const remote = useRemotePhotos(id);
+  /** Ids of this phone's photos that are uploading right now. */
+  const [uploading, setUploading] = useState<string[]>([]);
+  const localPhotos = photosFor(id);
+
+  // Everyone's shared photos, plus this phone's photos that aren't online (yet), newest first.
+  const photos = useMemo<RecentPhoto[]>(() => {
+    const online = new Set(remote.photos.map((p) => p.storagePath));
+    const shared: RecentPhoto[] = remote.photos.map((p) => ({ key: p.id, uri: p.url, takenAt: p.takenAt, label: null }));
+    const local: RecentPhoto[] = localPhotos
+      .filter((p) => !p.storagePath || !online.has(p.storagePath))
+      .map((p) => ({
+        key: p.id,
+        uri: p.uri,
+        takenAt: p.takenAt,
+        label: uploading.includes(p.id) ? 'Uploading…' : p.storagePath ? null : 'Only on this phone',
+      }));
+    return [...shared, ...local].sort((a, b) => b.takenAt.localeCompare(a.takenAt));
+  }, [remote.photos, localPhotos, uploading]);
 
   const spot = getSpot(id);
   if (!spot) {
     return <EmptyState icon="help-circle-outline" title="Spot not found" body="It may have been removed or renamed." />;
   }
-  const photos = photosFor(spot.id);
 
-  const finish = (result: ImagePicker.ImagePickerResult) => {
+  const finish = async (result: ImagePicker.ImagePickerResult) => {
     if (result.canceled) return;
-    addPhoto(spot.id, keepPhotoOnDevice(result.assets[0].uri));
+    const asset = result.assets[0];
+    const photoId = newPhotoId(spot.id);
+    setBlurring(true);
+    try {
+      const blurred = await blurPhoto(asset.uri, { width: asset.width, height: asset.height }, photoId);
+      setPreview({
+        id: photoId,
+        spotId: spot.id,
+        uri: blurred.uri,
+        takenAt: new Date().toISOString(),
+        facesBlurred: blurred.facesBlurred,
+        storagePath: null,
+      });
+      if (blurred.remainingToday != null) setApiRemaining(blurred.remainingToday);
+    } catch (e) {
+      // Fail closed: nothing is saved if the blur didn't work.
+      const reason = e instanceof PhotoBlurError ? e.reason : 'failed';
+      if (reason === 'limit') setApiRemaining(0);
+      notify(
+        reason === 'unavailable' ? 'Not available here' : reason === 'limit' ? 'Daily limit reached' : 'Couldn’t blur this photo',
+        reason === 'failed' ? `Nothing was saved. Please try again or pick another photo. (${(e as Error).message})` : (e as Error).message,
+      );
+    } finally {
+      setBlurring(false);
+    }
+  };
+
+  const sharePreview = () => {
+    if (!preview) return;
+    const photo = preview;
+    addPhoto(photo);
+    setUploading((ids) => [...ids, photo.id]);
+    uploadSpotPhoto(photo)
+      .then((path) => {
+        if (!path) return; // no backend: it stays on this phone
+        markUploaded(photo.id, path);
+        remote.reload();
+      })
+      .catch((e: unknown) =>
+        notify(
+          'Saved on this phone only',
+          `The photo couldn’t be uploaded, so others can’t see it. (${e instanceof Error ? e.message : 'Upload failed'})`,
+        ),
+      )
+      .finally(() => setUploading((ids) => ids.filter((x) => x !== photo.id)));
+    setPreview(null);
     setAgreed(false);
+  };
+
+  const discardPreview = () => {
+    if (preview) discardPhoto(preview.uri);
+    setPreview(null);
   };
 
   const takePhoto = async () => {
@@ -77,28 +160,82 @@ export default function SelectSpotScreen() {
           accessibilityState={{ checked: agreed }}
         >
           <Ionicons name={agreed ? 'checkbox' : 'square-outline'} size={24} color={colors.primary} />
-          <Text style={[font.body, { flex: 1 }]}>My photo has no faces or personal information.</Text>
+          <Text style={[font.body, { flex: 1 }]}>My photo has no names, screens or other personal information.</Text>
         </Pressable>
 
-        <View style={styles.buttons}>
-          <ShareButton icon="camera-outline" label="Take photo" onPress={takePhoto} disabled={!agreed} />
-          <ShareButton icon="images-outline" label="Choose photo" onPress={choosePhoto} disabled={!agreed} />
-        </View>
+        {preview ? (
+          <View style={styles.preview}>
+            <Image
+              source={{ uri: preview.uri }}
+              style={styles.previewPhoto}
+              resizeMode="contain"
+              accessibilityLabel="Your blurred photo" />
+            <Text style={font.body}>
+              {preview.facesBlurred === 0
+                ? 'No faces found.'
+                : `${preview.facesBlurred} ${preview.facesBlurred === 1 ? 'face' : 'faces'} blurred.`}{' '}
+              Check that no faces, names or screens are still visible.
+            </Text>
+            <View style={styles.buttons}>
+              <ShareButton icon="trash-outline" label="Discard" onPress={discardPreview} disabled={false} secondary />
+              <ShareButton icon="checkmark" label="Share photo" onPress={sharePreview} disabled={false} />
+            </View>
+          </View>
+        ) : blurring ? (
+          <View style={[styles.row, styles.blurring]}>
+            <ActivityIndicator color={colors.primary} />
+            <Text style={font.body}>Blurring faces…</Text>
+          </View>
+        ) : (
+          <View style={styles.buttons}>
+            <ShareButton
+              icon="camera-outline"
+              label="Take photo"
+              onPress={takePhoto}
+              disabled={!agreed || !method}
+            />
+            <ShareButton
+              icon="images-outline"
+              label="Choose photo"
+              onPress={choosePhoto}
+              disabled={!agreed || !method}
+            />
+          </View>
+        )}
         <Text style={styles.note}>
-          Prototype: photos are saved on this device only and are not shared with other students yet.
+          {method === 'device'
+            ? 'Faces are blurred on your phone before saving; the original isn’t kept. Shared photos are visible to everyone.'
+            : method === 'api'
+              ? `Test mode: photos are sent to Floutage, an outside service, to blur faces. The original isn’t kept, and shared photos are visible to everyone.${
+                  apiRemaining != null ? ` ${apiRemaining} free ${apiRemaining === 1 ? 'blur' : 'blurs'} left today.` : ' About 10 free blurs a day.'
+                }`
+              : 'Photo sharing needs the Y-Spot app build.'}
         </Text>
       </View>
 
       <View style={styles.card}>
-        <Text style={font.heading}>Recent photos</Text>
+        <View style={[styles.row, styles.recentHeader]}>
+          <Text style={[font.heading, { flex: 1 }]}>Recent photos</Text>
+          {remote.loading ? (
+            <ActivityIndicator color={colors.primary} />
+          ) : (
+            <Pressable onPress={remote.reload} hitSlop={10} accessibilityRole="button" accessibilityLabel="Refresh photos">
+              <Ionicons name="refresh" size={20} color={colors.primary} />
+            </Pressable>
+          )}
+        </View>
+        {remote.failed && <Text style={font.caption}>Couldn’t load everyone’s photos. Showing yours only.</Text>}
         {photos.length === 0 ? (
           <Text style={font.caption}>No photos yet. Be the first to share one.</Text>
         ) : (
           <View style={styles.grid}>
             {photos.map((p) => (
-              <View key={p.id} style={styles.tile}>
+              <View key={p.key} style={styles.tile}>
                 <Image source={{ uri: p.uri }} style={styles.photo} accessibilityLabel={`Photo of ${spot.name}`} />
-                <Text style={styles.ago}>{timeAgo(p.takenAt, now)}</Text>
+                <Text style={styles.ago}>
+                  {timeAgo(p.takenAt, now)}
+                  {p.label ? ` · ${p.label}` : ''}
+                </Text>
               </View>
             ))}
           </View>
@@ -108,26 +245,37 @@ export default function SelectSpotScreen() {
   );
 }
 
+interface RecentPhoto {
+  key: string;
+  uri: string;
+  takenAt: string;
+  /** Shown after the time for this phone's photos that aren't online. */
+  label: string | null;
+}
+
 function ShareButton({
   icon,
   label,
   onPress,
   disabled,
+  secondary,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   onPress: () => void;
   disabled: boolean;
+  secondary?: boolean;
 }) {
+  const fg = secondary ? colors.text : colors.surface;
   return (
     <Pressable
-      style={[styles.button, disabled && { opacity: 0.4 }]}
+      style={[styles.button, secondary && styles.buttonSecondary, disabled && { opacity: 0.4 }]}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
     >
-      <Ionicons name={icon} size={20} color={colors.surface} />
-      <Text style={styles.buttonText}>{label}</Text>
+      <Ionicons name={icon} size={20} color={fg} />
+      <Text style={[styles.buttonText, { color: fg }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -155,10 +303,15 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.primary,
   },
+  buttonSecondary: { backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border },
   buttonText: { color: colors.surface, fontSize: 15, fontWeight: '700' },
+  blurring: { justifyContent: 'center', paddingVertical: spacing.md },
+  preview: { gap: spacing.md },
+  previewPhoto: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.md, backgroundColor: colors.primaryLight },
   note: { fontSize: 12, color: colors.warning },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   tile: { width: '47%', gap: spacing.xs },
   photo: { width: '100%', aspectRatio: 1, borderRadius: radius.md, backgroundColor: colors.primaryLight },
   ago: { fontSize: 12, color: colors.textMuted },
+  recentHeader: { justifyContent: 'space-between' },
 });

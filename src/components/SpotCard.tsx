@@ -34,7 +34,7 @@ export function SpotCard({ spot, now }: Props) {
         accessibilityRole="button"
         accessibilityLabel={`${spot.name}, ${noiseLabel(spot.noise)}, ${status.label}`}
       >
-        <SpotPhoto spotId={spot.id} url={spot.photoUrl} category={spot.category} style={styles.photo} />
+        <SpotPhoto spotId={spot.id} url={spot.photoUrl} category={spot.category} style={styles.photo} variant="thumbnail" />
         <View style={styles.body}>
           <View style={styles.titles}>
             <Text style={styles.name} numberOfLines={1}>

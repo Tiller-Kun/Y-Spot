@@ -1,19 +1,26 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { Text } from '@/components/Text';
 
 import { Badge, NoiseBadge } from '@/components/Badge';
 import { BusyBadge } from '@/components/BusyBadge';
+import { PhotoViewer } from '@/components/PhotoViewer';
 import { EmptyState } from '@/components/ScreenStates';
 import { SpotPhoto } from '@/components/SpotPhoto';
-import { ACCESS_LABELS, CATEGORY_LABELS } from '@/constants/labels';
+import { ACCESS_LABELS, bilingual, CATEGORY_LABELS, PHOTO_LABELS } from '@/constants/labels';
 import { colors, font, radius, spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/useNow';
+import { useSpotGallery } from '@/hooks/useSpotGallery';
 import { useCampus, useSaved } from '@/state/AppProviders';
 import type { Amenities } from '@/types/spot';
 import { formatRange, openStatus, openStatusTone } from '@/utils/hours';
+
+/** Widest the page content gets on tablets and desktop browsers. */
+const MAX_CONTENT_WIDTH = 720;
 
 const AMENITY_LABELS: Record<keyof Amenities, string> = {
   outlets: 'Power outlets',
@@ -29,8 +36,11 @@ export default function SpotDetailScreen() {
   const { getSpot, getBuilding } = useCampus();
   const { isSaved, toggleSaved } = useSaved();
   const now = useNow();
-
   const spot = getSpot(id);
+  const gallery = useSpotGallery(id, spot?.photoUrl ?? null);
+  /** Index of the photo open in the full-screen viewer, or null when it's closed. */
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+
   if (!spot) {
     return <EmptyState icon="help-circle-outline" title="Spot Not Found" body="It may have been removed or renamed." />;
   }
@@ -38,6 +48,7 @@ export default function SpotDetailScreen() {
   const building = getBuilding(spot.buildingId);
   const status = openStatus(spot.hours, now);
   const saved = isSaved(spot.id);
+  const hasCover = gallery[0]?.key === 'cover';
 
   return (
     <View style={styles.screen}>
@@ -57,7 +68,22 @@ export default function SpotDetailScreen() {
         }}
       />
       <ScrollView contentContainerStyle={styles.content}>
-        <SpotPhoto spotId={spot.id} url={spot.photoUrl} category={spot.category} style={styles.hero} />
+        {hasCover ? (
+          <Pressable
+            onPress={() => setViewerIndex(0)}
+            style={({ pressed }) => [styles.hero, pressed && styles.heroPressed]}
+            accessibilityRole="imagebutton"
+            accessibilityLabel={bilingual(PHOTO_LABELS.openViewer)}
+          >
+            <SpotPhoto spotId={spot.id} url={spot.photoUrl} category={spot.category} style={StyleSheet.absoluteFill} />
+            <HeroShade />
+            <View style={styles.expand}>
+              <Ionicons name="expand-outline" size={16} color="#fff" />
+            </View>
+          </Pressable>
+        ) : (
+          <SpotPhoto spotId={spot.id} url={spot.photoUrl} category={spot.category} style={styles.placeholder} />
+        )}
 
         <View style={styles.block}>
           <Text style={font.title}>{spot.name}</Text>
@@ -108,6 +134,7 @@ export default function SpotDetailScreen() {
       </ScrollView>
 
       <View style={styles.footer}>
+        <View style={styles.footerInner}>
         <Pressable
           style={[styles.button, styles.secondary]}
           onPress={() => router.navigate({ pathname: '/map', params: { spotId: spot.id } })}
@@ -122,8 +149,28 @@ export default function SpotDetailScreen() {
         >
           <Text style={[styles.buttonText, { color: colors.surface }]}>Select</Text>
         </Pressable>
+        </View>
       </View>
+
+      {viewerIndex !== null && gallery.length > 0 && (
+        <PhotoViewer photos={gallery} initialIndex={viewerIndex} onClose={() => setViewerIndex(null)} />
+      )}
     </View>
+  );
+}
+
+/** A soft dark fade along the photo's bottom edge, under the expand icon. */
+function HeroShade() {
+  return (
+    <Svg style={[StyleSheet.absoluteFill, styles.noTouch]} width="100%" height="100%">
+      <Defs>
+        <LinearGradient id="heroShade" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0.5" stopColor="#000" stopOpacity={0} />
+          <Stop offset="1" stopColor="#000" stopOpacity={0.5} />
+        </LinearGradient>
+      </Defs>
+      <Rect width="100%" height="100%" fill="url(#heroShade)" />
+    </Svg>
   );
 }
 
@@ -147,8 +194,31 @@ function Row({ icon, text, muted }: { icon: keyof typeof Ionicons.glyphMap; text
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { paddingBottom: spacing.xl, gap: spacing.lg },
-  hero: { height: 200 },
+  // Capped and centred on wide screens so the photo and the cards line up.
+  content: { paddingBottom: spacing.xl, gap: spacing.lg, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
+  hero: {
+    marginHorizontal: spacing.lg,
+    marginTop: spacing.sm,
+    aspectRatio: 16 / 9,
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+    backgroundColor: colors.primaryLight,
+  },
+  heroPressed: { opacity: 0.9 },
+  noTouch: { pointerEvents: 'none' },
+  expand: {
+    position: 'absolute',
+    right: spacing.md,
+    bottom: spacing.md,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.45)',
+  },
+  // Spots without a photo: the category icon, as before.
+  placeholder: { height: 200 },
   block: { paddingHorizontal: spacing.lg, gap: spacing.sm },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   card: {
@@ -171,13 +241,12 @@ const styles = StyleSheet.create({
   },
   tipText: { flex: 1, color: colors.primary, fontSize: 14 },
   footer: {
-    flexDirection: 'row',
-    gap: spacing.md,
     padding: spacing.lg,
     backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
+  footerInner: { flexDirection: 'row', gap: spacing.md, width: '100%', maxWidth: MAX_CONTENT_WIDTH - 2 * spacing.lg, alignSelf: 'center' },
   button: { flex: 1, paddingVertical: spacing.md, borderRadius: radius.md, alignItems: 'center' },
   primary: { backgroundColor: colors.primary },
   secondary: { backgroundColor: colors.primaryLight },

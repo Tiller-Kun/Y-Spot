@@ -82,3 +82,27 @@ export const CROWD_LABELS = {
   medium: 'Moderately Busy',
   high: 'Usually Packed',
 } as const;
+
+/** English and Korean wording for one label. */
+export interface Bilingual {
+  en: string;
+  ko: string;
+}
+
+/** Screen-reader text in both languages, English first: "Close photo, 사진 닫기". */
+export function bilingual(label: Bilingual): string {
+  return `${label.en}, ${label.ko}`;
+}
+
+/** The spot photo and the full-screen photo viewer. */
+export const PHOTO_LABELS = {
+  openViewer: { en: 'View photo full screen', ko: '사진 전체 화면으로 보기' },
+  close: { en: 'Close photo', ko: '사진 닫기' },
+  previous: { en: 'Previous photo', ko: '이전 사진' },
+  next: { en: 'Next photo', ko: '다음 사진' },
+  viewer: { en: 'Photo viewer. Pinch or double-tap to zoom, swipe down to close.', ko: '사진 보기. 두 손가락으로 확대하거나 두 번 탭해 확대하고, 아래로 밀어 닫습니다.' },
+  position: (index: number, total: number): Bilingual => ({
+    en: `Photo ${index} of ${total}`,
+    ko: `사진 ${total}장 중 ${index}번째`,
+  }),
+} as const;

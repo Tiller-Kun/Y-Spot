@@ -42,3 +42,6 @@ yarn-error.*
 
 # Supabase keys (copy .env.example to .env)
 .env
+
+# Unblurred source photos (faces visible): never commit or bundle. See scripts/blur-y-smart-space.py.
+/assets/spots/unblurred/

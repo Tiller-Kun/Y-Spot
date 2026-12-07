@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useState } from 'react';
+import { Animated, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors } from '@/constants/theme';
-import { spotPhotos } from '@/data/spotPhotos';
+import { colors, radius } from '@/constants/theme';
+import { spotPhotos, spotThumbnails } from '@/data/spotPhotos';
 import type { SpotCategory } from '@/types/spot';
 
 const categoryIcon: Record<SpotCategory, keyof typeof Ionicons.glyphMap> = {
@@ -19,15 +20,26 @@ interface Props {
   url: string | null;
   category: SpotCategory;
   style?: StyleProp<ViewStyle>;
+  /**
+   * thumbnail: the SpotCard's left-hand box. Uses the 2:3 crop, rounds the left corners to
+   * match the card and draws a divider on the inner edge. full (default): the whole photo.
+   */
+  variant?: 'full' | 'thumbnail';
 }
 
-/** The spot's bundled photo, else its photoUrl, else a category icon. */
-export function SpotPhoto({ spotId, url, category, style }: Props) {
-  const source = spotPhotos[spotId] ?? (url ? { uri: url } : null);
+/** The spot's bundled photo, else its photoUrl, else a category icon. Photos fill the frame (cover). */
+export function SpotPhoto({ spotId, url, category, style, variant = 'full' }: Props) {
+  const bundled = (variant === 'thumbnail' ? spotThumbnails[spotId] : undefined) ?? spotPhotos[spotId];
+  const source = bundled ?? (url ? { uri: url } : null);
+  const [opacity] = useState(() => new Animated.Value(0));
+
   if (source) {
+    const fadeIn = () =>
+      Animated.timing(opacity, { toValue: 1, duration: 220, useNativeDriver: Platform.OS !== 'web' }).start();
     return (
-      <View style={[styles.frame, style]}>
-        <Image source={source} style={StyleSheet.absoluteFill} resizeMode="cover" />
+      <View style={[styles.frame, variant === 'thumbnail' && styles.thumbnail, style]}>
+        <Animated.Image source={source} style={[styles.fill, { opacity }]} resizeMode="cover" onLoad={fadeIn} />
+        {variant === 'thumbnail' && <View style={styles.divider} />}
       </View>
     );
   }
@@ -41,4 +53,10 @@ export function SpotPhoto({ spotId, url, category, style }: Props) {
 const styles = StyleSheet.create({
   frame: { overflow: 'hidden', backgroundColor: colors.primaryLight },
   placeholder: { alignItems: 'center', justifyContent: 'center' },
+  // Inside the card's 1px border, so one less than the card's radius to sit flush.
+  thumbnail: { borderTopLeftRadius: radius.lg - 1, borderBottomLeftRadius: radius.lg - 1 },
+  // Width and height must be set: a bundled require() image otherwise takes the file's
+  // pixel size, overriding top/left, and the frame clips it to one corner.
+  fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  divider: { position: 'absolute', top: 0, right: 0, bottom: 0, width: 1, backgroundColor: colors.border },
 });

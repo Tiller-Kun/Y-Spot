@@ -170,7 +170,7 @@ export const sampleSpots: Spot[] = [
     access: 'open',
     bookable: false,
     departments: ['Engineering'],
-    walkMinutesFromMainGate: 12,
+    walkMinutesFromMainGate: 5,
     tip: null,
     photoUrl: null,
     // Always Moderately Busy: kept between 0.35 and 0.65.
@@ -333,7 +333,7 @@ export const sampleSpots: Spot[] = [
     access: 'open',
     bookable: false,
     departments: ['Liberal Arts'],
-    walkMinutesFromMainGate: 5,
+    walkMinutesFromMainGate: 12,
     tip: 'Small tables that seat two, with vending machines for snacks and drinks. Restrooms are nearby.',
     photoUrl: null,
     busyByHour: simulateBusyness(13, 0.35),

@@ -1,6 +1,6 @@
 # Y-Spot
 
-**Find your study spot on campus.**
+**Find YOUR study spot on campus.**
 
 Y-Spot is a mobile app that helps students discover study spaces on Yonsei's Sinchon campus. You can see what spaces exist, pick one that fits what you need right now, and find your way there.
 

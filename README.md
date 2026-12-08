@@ -10,7 +10,7 @@ Y-Spot is a mobile app that helps students discover study spaces on Yonsei's Sin
 - **Filters:** narrow results by noise level, group size, amenities, and nearby department
 - **Spot details:** noise, hours, access rules, typical busyness by hour
 - **Campus map:** a simple schematic map showing which building each spot is in
-- **Saved:** star your favorite spots and suggest new ones, localized device saving, no login required
+- **Activity:** spots you recently studied at (with your own rating and notes), your starred spots, and a form to suggest new ones; saved on your device, no login required
 
 ## Tech stack
 

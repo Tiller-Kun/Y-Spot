@@ -8,7 +8,7 @@ const levelTone: Record<keyof typeof CROWD_LABELS, BadgeTone> = {
 };
 
 /** Green / yellow / red badge for how busy a spot usually is right now. */
-export function BusyBadge({ occupancy }: { occupancy: number }) {
+export function BusyBadge({ occupancy, compact }: { occupancy: number; compact?: boolean }) {
   const level = crowdLevel(occupancy);
-  return <Badge label={CROWD_LABELS[level]} tone={levelTone[level]} icon="people-outline" />;
+  return <Badge label={CROWD_LABELS[level]} tone={levelTone[level]} icon="people-outline" compact={compact} />;
 }

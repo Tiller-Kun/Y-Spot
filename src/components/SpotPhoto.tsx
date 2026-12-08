@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Animated, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, radius } from '@/constants/theme';
-import { spotPhotos, spotThumbnails } from '@/data/spotPhotos';
+import { spotPhotos } from '@/data/spotPhotos';
 import type { SpotCategory } from '@/types/spot';
 
 const categoryIcon: Record<SpotCategory, keyof typeof Ionicons.glyphMap> = {
@@ -21,31 +21,33 @@ interface Props {
   category: SpotCategory;
   style?: StyleProp<ViewStyle>;
   /**
-   * thumbnail: the SpotCard's left-hand box. Uses the 2:3 crop, rounds the left corners to
-   * match the card and draws a divider on the inner edge. full (default): the whole photo.
+   * thumbnail: the SpotCard's left-hand box. Rounds the left corners to match the card and
+   * draws a divider on the inner edge. full (default): no rounding or divider.
+   * Both use the full-resolution photo, cropped to the frame's shape, so it stays sharp at any size.
    */
   variant?: 'full' | 'thumbnail';
 }
 
-/** The spot's bundled photo, else its photoUrl, else a category icon. Photos fill the frame (cover). */
+/** The spot's bundled cover photo, else its photoUrl, else a category icon. Photos fill the frame (cover). */
 export function SpotPhoto({ spotId, url, category, style, variant = 'full' }: Props) {
-  const bundled = (variant === 'thumbnail' ? spotThumbnails[spotId] : undefined) ?? spotPhotos[spotId];
-  const source = bundled ?? (url ? { uri: url } : null);
+  const source = spotPhotos[spotId]?.[0] ?? (url ? { uri: url } : null);
+  const thumbnail = variant === 'thumbnail';
   const [opacity] = useState(() => new Animated.Value(0));
 
   if (source) {
     const fadeIn = () =>
       Animated.timing(opacity, { toValue: 1, duration: 220, useNativeDriver: Platform.OS !== 'web' }).start();
     return (
-      <View style={[styles.frame, variant === 'thumbnail' && styles.thumbnail, style]}>
+      <View style={[styles.frame, thumbnail && styles.thumbnail, style]}>
         <Animated.Image source={source} style={[styles.fill, { opacity }]} resizeMode="cover" onLoad={fadeIn} />
-        {variant === 'thumbnail' && <View style={styles.divider} />}
+        {thumbnail && <View style={styles.divider} />}
       </View>
     );
   }
   return (
-    <View style={[styles.frame, styles.placeholder, style]}>
+    <View style={[styles.frame, styles.placeholder, thumbnail && styles.thumbnail, style]}>
       <Ionicons name={categoryIcon[category]} size={28} color={colors.primary} />
+      {thumbnail && <View style={styles.divider} />}
     </View>
   );
 }

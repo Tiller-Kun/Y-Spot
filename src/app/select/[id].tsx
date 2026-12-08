@@ -138,7 +138,7 @@ export default function SelectSpotScreen() {
 
   const choosePhoto = async () => finish(await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS));
 
-  // Log the visit, close the popup and the detail page behind it, and land on Saved.
+  // Log the visit, close the popup and the detail page behind it, and land on the Activity tab.
   const studyHere = () => {
     if (preview) discardPhoto(preview.uri); // an unshared preview isn't kept
     addVisit(spot.id);

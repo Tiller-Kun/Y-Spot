@@ -1,13 +1,15 @@
+import { makeStyles, useTheme } from '@/state/ThemeProvider';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
-import { colors } from '@/constants/theme';
 
 const DOT_COUNT = 12;
 
 // A "Y" built from three rounded bars, ringed by orbiting blue and yellow dots.
 // Everything is drawn with Views, so it needs no font or image to load.
 export function SpinningY({ size = 72 }: { size?: number }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [spin] = useState(() => new Animated.Value(0));
   const [orbit] = useState(() => new Animated.Value(0));
 
@@ -63,7 +65,7 @@ export function SpinningY({ size = 72 }: { size?: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   box: { alignItems: 'center', justifyContent: 'center' },
   arm: { position: 'absolute', borderRadius: 999, backgroundColor: colors.primary },
-});
+}));

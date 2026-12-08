@@ -1,14 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Text } from '@/components/Text';
 
 import { noiseLabel } from '@/constants/labels';
-import { colors, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { useSaved } from '@/state/AppProviders';
 import type { Spot } from '@/types/spot';
 import { openStatus, openStatusTone } from '@/utils/hours';
+import { makeStyles, useTheme } from '@/state/ThemeProvider';
 import { Badge, NoiseBadge } from './Badge';
 import { BusyBadge } from './BusyBadge';
 import { SpotPhoto } from './SpotPhoto';
@@ -22,6 +23,8 @@ interface Props {
 
 /** Summary card on Discover and Activity. Tapping opens the spot detail. */
 export function SpotCard({ spot, now, style }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { isSaved, toggleSaved } = useSaved();
   const saved = isSaved(spot.id);
   const status = openStatus(spot.hours, now);
@@ -73,7 +76,7 @@ export function SpotCard({ spot, now, style }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
@@ -95,4 +98,4 @@ const styles = StyleSheet.create({
   // No wrapping: a badge that doesn't fit is clipped instead of adding a line.
   badges: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, overflow: 'hidden' },
   walk: { fontSize: 12, color: colors.textMuted },
-});
+}));

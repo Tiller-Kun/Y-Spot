@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { Text } from '@/components/Text';
 
-import { colors, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
+import { makeStyles, useTheme } from '@/state/ThemeProvider';
 
 interface Props {
   label: string;
@@ -14,6 +15,8 @@ interface Props {
 
 /** Toggleable pill used for intents and quick filters. */
 export function Chip({ label, selected, onPress, icon }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const fg = selected ? colors.surface : colors.primary;
   return (
     <Pressable
@@ -28,7 +31,7 @@ export function Chip({ label, selected, onPress, icon }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -42,4 +45,4 @@ const styles = StyleSheet.create({
   },
   selected: { backgroundColor: colors.primary, borderColor: colors.primary },
   label: { fontSize: 14, fontWeight: '600' },
-});
+}));

@@ -8,9 +8,10 @@ import { Text } from '@/components/Text';
 
 import { NoiseBadge } from '@/components/Badge';
 import { LoadingState } from '@/components/ScreenStates';
-import { colors, font, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { BUILDING_SHAPES, MAIN_GATE, MAP_PATHS, NORTH_ANGLE, ROAD_X, WORLD_HEIGHT, WORLD_WIDTH } from '@/data/campusMap';
 import { useCampus } from '@/state/AppProviders';
+import { makeStyles, useTheme } from '@/state/ThemeProvider';
 
 const MAX_SCALE = 4;
 /** How far from Baekyang-ro (map units, 2 per metre) a pin can be and still be fitted into the first view. */
@@ -44,6 +45,8 @@ const distance = (a: { pageX: number; pageY: number }, b: { pageX: number; pageY
 // DIRECTION: where is it? A campus map drawn from OpenStreetMap data (see data/campusMap.ts)
 // that you can drag and pinch, showing which building each spot is in.
 export default function MapScreen() {
+  const styles = useStyles();
+  const { colors, font } = useTheme();
   const { spotId } = useLocalSearchParams<{ spotId?: string }>();
   const { spots, buildings, loading, getSpot } = useCampus();
   // "Show On Map" from a spot detail preselects that spot's building. A tap on
@@ -391,29 +394,21 @@ export default function MapScreen() {
 }
 
 
-/** The drawing itself. It never changes, so panning only moves the SVG's viewBox. Sizes are in map units (2 per metre). */
+/** The drawing itself. It only redraws when the theme changes, so panning only moves the SVG's viewBox. Sizes are in map units (2 per metre). */
 const MapShapes = memo(function MapShapes() {
+  const { colors } = useTheme();
   return (
     <>
-      <Path d={MAP_PATHS.green} fill={mapColors.green} />
-      <Path d={MAP_PATHS.buildings} fill={mapColors.building} />
-      <Path d={MAP_PATHS.foot} stroke={mapColors.foot} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <Path d={MAP_PATHS.green} fill={colors.mapGreen} />
+      <Path d={MAP_PATHS.buildings} fill={colors.mapBuilding} />
+      <Path d={MAP_PATHS.foot} stroke={colors.mapFoot} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <Path d={MAP_PATHS.minor} stroke={colors.mapRoad} strokeWidth={10} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <Path d={MAP_PATHS.major} stroke={mapColors.major} strokeWidth={24} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <Path d={MAP_PATHS.baekyangRo} stroke={mapColors.major} strokeWidth={28} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <Path d={MAP_PATHS.campus} fill={mapColors.campus} stroke={mapColors.campusEdge} strokeWidth={2} />
+      <Path d={MAP_PATHS.major} stroke={colors.mapMajor} strokeWidth={24} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <Path d={MAP_PATHS.baekyangRo} stroke={colors.mapMajor} strokeWidth={28} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <Path d={MAP_PATHS.campus} fill={colors.mapCampus} stroke={colors.mapCampusEdge} strokeWidth={2} />
     </>
   );
 });
-
-const mapColors = {
-  green: '#173126',
-  building: '#1C2335',
-  campus: '#2A3553',
-  campusEdge: '#3B4A72',
-  foot: '#1F283E',
-  major: '#36446A',
-};
 
 const LABEL_MAX_TEXT = 110;
 /** Rough size of a pin label: long names wrap onto a second line instead of running across other pins. */
@@ -439,6 +434,8 @@ function landmarkRank(id: string) {
 }
 
 function ZoomButton({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <Pressable style={styles.zoomButton} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
       <Ionicons name={icon} size={20} color={colors.text} />
@@ -446,7 +443,7 @@ function ZoomButton({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyp
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, font }) => ({
   screen: { flex: 1, backgroundColor: colors.background, padding: spacing.lg, gap: spacing.sm },
   map: {
     flex: 1,
@@ -488,7 +485,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: 'rgba(13, 17, 28, 0.9)',
+    backgroundColor: `${colors.background}E6`, // 90% opaque
     overflow: 'hidden',
   },
   more: {
@@ -511,10 +508,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 4,
     borderRadius: radius.sm,
-    backgroundColor: 'rgba(13, 17, 28, 0.8)',
+    backgroundColor: `${colors.background}CC`, // 80% opaque
   },
   northText: { fontSize: 10, fontWeight: '700', color: colors.text },
-  pinTextSelected: { color: colors.background, backgroundColor: colors.accent, borderColor: colors.accent },
+  pinTextSelected: { color: colors.onAccent, backgroundColor: colors.accent, borderColor: colors.accent },
   attribution: { position: 'absolute', left: spacing.sm, bottom: 4, fontSize: 9, color: colors.textMuted },
   zoom: { position: 'absolute', right: spacing.sm, bottom: spacing.lg, gap: spacing.xs },
   zoomButton: {
@@ -539,4 +536,4 @@ const styles = StyleSheet.create({
   },
   spotRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
   spotName: { fontSize: 15, fontWeight: '700', color: colors.text },
-});
+}));

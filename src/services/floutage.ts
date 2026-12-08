@@ -1,7 +1,7 @@
 import { PhotoBlurError, type BlurResult } from './photoBlurTypes';
 
-// Floutage face-blur API (https://floutage.com/api). TEST FALLBACK ONLY: used
-// where on-device blur doesn't exist (Expo Go, web preview). The photo is sent
+// Floutage face-blur API (https://floutage.com/api). Fallback: used where on-device
+// blur doesn't exist (Expo Go, the web) or when ML Kit throws. The photo is sent
 // to an outside service, and the free plan allows about 10 images a day.
 // No imports from expo or react-native, so it can be tested outside the app.
 

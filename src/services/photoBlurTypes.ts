@@ -9,8 +9,8 @@ export interface BlurResult {
 export class PhotoBlurError extends Error {
   constructor(
     message: string,
-    /** unavailable: no blur method here. limit: the API's daily limit ran out. failed: anything else. */
-    readonly reason: 'unavailable' | 'limit' | 'failed',
+    /** limit: the API's daily limit ran out. failed: anything else. */
+    readonly reason: 'limit' | 'failed',
   ) {
     super(message);
     this.name = 'PhotoBlurError';

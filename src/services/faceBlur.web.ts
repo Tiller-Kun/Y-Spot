@@ -1,7 +1,7 @@
 import type { BlurResult } from './photoBlurTypes';
 
 // Web build: no ML Kit, so on-device blur is never available here (photoBlur.ts
-// falls back to the Floutage test API). Kept separate so the web bundle skips Skia and ML Kit.
+// uses the Floutage API instead). Kept separate so the web bundle skips Skia and ML Kit.
 
 export function canBlurOnDevice(): boolean {
   return false;

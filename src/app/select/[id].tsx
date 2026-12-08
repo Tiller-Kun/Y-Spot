@@ -47,8 +47,10 @@ export default function SelectSpotScreen() {
   const [blurring, setBlurring] = useState(false);
   /** Blurred and waiting for the user to check it before it's shared. */
   const [preview, setPreview] = useState<SharedPhoto | null>(null);
-  /** Blurs left today with the Floutage test API, once known. */
+  /** Blurs left today with the Floutage API, once known. */
   const [apiRemaining, setApiRemaining] = useState<number | null>(null);
+  /** The preview was blurred by Floutage because on-device blur failed. */
+  const [fellBack, setFellBack] = useState(false);
   const method = blurMethod();
   const remote = useRemotePhotos(id);
   /** Ids of this phone's photos that are uploading right now. */
@@ -90,13 +92,14 @@ export default function SelectSpotScreen() {
         facesBlurred: blurred.facesBlurred,
         storagePath: null,
       });
+      setFellBack(method === 'device' && blurred.method === 'api');
       if (blurred.remainingToday != null) setApiRemaining(blurred.remainingToday);
     } catch (e) {
       // Fail closed: nothing is saved if the blur didn't work.
       const reason = e instanceof PhotoBlurError ? e.reason : 'failed';
       if (reason === 'limit') setApiRemaining(0);
       notify(
-        reason === 'unavailable' ? 'Not available here' : reason === 'limit' ? 'Daily limit reached' : 'Couldn’t blur this photo',
+        reason === 'limit' ? 'Daily limit reached' : 'Couldn’t blur this photo',
         reason === 'failed' ? `Nothing was saved. Please try again or pick another photo. (${(e as Error).message})` : (e as Error).message,
       );
     } finally {
@@ -191,6 +194,7 @@ export default function SelectSpotScreen() {
                   {preview.facesBlurred === 0
                     ? 'No faces found.'
                     : `${preview.facesBlurred} ${preview.facesBlurred === 1 ? 'face' : 'faces'} blurred.`}{' '}
+                {fellBack ? 'Blurring on your phone didn’t work, so Floutage blurred this one. ' : ''}
                   Check that no faces, names or screens are still visible.
                 </Text>
                 <View style={styles.buttons}>
@@ -209,24 +213,22 @@ export default function SelectSpotScreen() {
                   icon="camera-outline"
                   label="Take Photo"
                   onPress={takePhoto}
-                  disabled={!agreed || !method}
+                  disabled={!agreed}
                 />
                 <ShareButton
                   icon="images-outline"
                   label="Choose Photo"
                   onPress={choosePhoto}
-                  disabled={!agreed || !method}
+                  disabled={!agreed}
                 />
               </View>
             )}
             <Text style={styles.note}>
               {method === 'device'
-                ? 'Faces are blurred on your phone before saving; the original isn’t kept. Shared photos are visible to everyone.'
-                : method === 'api'
-                  ? `Photos are sent to Floutage, an outside service, to blur faces. The original isn’t kept, and shared photos are visible to everyone.${
-                      apiRemaining != null ? ` ${apiRemaining} free ${apiRemaining === 1 ? 'blur' : 'blurs'} left today.` : ' About 10 free blurs a day.'
-                    }`
-                  : 'Photo sharing needs the Y-Spot app build.'}
+                ? 'Faces are blurred on your phone before saving. If that fails, the photo is sent to Floutage, an outside service, to blur instead. The original isn’t kept, and shared photos are visible to everyone.'
+                : `Photos are sent to Floutage, an outside service, to blur faces. The original isn’t kept, and shared photos are visible to everyone.${
+                    apiRemaining != null ? ` ${apiRemaining} free ${apiRemaining === 1 ? 'blur' : 'blurs'} left today.` : ' About 10 free blurs a day.'
+                  }`}
             </Text>
           </View>
 

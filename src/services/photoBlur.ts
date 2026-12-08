@@ -10,26 +10,18 @@ export { PhotoBlurError } from './photoBlurTypes';
 
 // Every shared photo has its faces blurred before it's saved; the original is never kept.
 // 1. Re-encode the picked photo upright (bakes in EXIF rotation) and cap its size.
-// 2. Blur faces: on the phone (app builds), or with the Floutage API as a test fallback.
+// 2. Blur faces: on the phone with ML Kit (app builds). If that isn't available or
+//    throws, send the photo to the Floutage API instead (Expo Go, the web, or an ML Kit error).
 // 3. Save only the blurred copy. Any failure throws, so nothing is saved (fail closed).
-
-/**
- * Lets Expo Go and the web preview blur through the Floutage API, which sends the
- * photo to an outside service (about 10 free images a day). On in development only,
- * so release builds always blur on the phone.
- */
-export const API_BLUR_FALLBACK = __DEV__;
 
 /** Longest side of the saved photo. Big enough to spot small faces, well under the 5 MB bucket limit. */
 const MAX_SIDE = 2048;
 
 export type BlurMethod = 'device' | 'api';
 
-/** How photos get blurred here, or null when they can't be (then sharing is off). */
-export function blurMethod(): BlurMethod | null {
-  if (canBlurOnDevice()) return 'device';
-  if (API_BLUR_FALLBACK) return 'api';
-  return null;
+/** How photos get blurred here first. 'device' still falls back to the API if ML Kit errors. */
+export function blurMethod(): BlurMethod {
+  return canBlurOnDevice() ? 'device' : 'api';
 }
 
 export interface BlurredPhoto {
@@ -37,20 +29,29 @@ export interface BlurredPhoto {
   uri: string;
   facesBlurred: number;
   remainingToday?: number;
+  /** Which method actually blurred it (the API when on-device blur failed). */
+  method: BlurMethod;
 }
 
 /** Blurs the faces in the photo at `uri` and saves the result as `yspot-<id>.jpg`. */
 export async function blurPhoto(uri: string, size: { width: number; height: number }, id: string): Promise<BlurredPhoto> {
-  const method = blurMethod();
-  if (!method) {
-    throw new PhotoBlurError('Photo sharing needs the Y-Spot app build.', 'unavailable');
-  }
-
   let uprightUri: string | null = null;
   try {
     uprightUri = await prepareUpright(uri, size);
-    const result = method === 'device' ? await blurFacesOnDevice(uprightUri) : await blurWithApi(uprightUri);
-    return { ...result, uri: await saveBlurred(result, id) };
+    let method = blurMethod();
+    let result: BlurResult;
+    if (method === 'device') {
+      try {
+        result = await blurFacesOnDevice(uprightUri);
+      } catch (e) {
+        console.warn('On-device face blur failed; falling back to Floutage.', e);
+        method = 'api';
+        result = await blurWithApi(uprightUri);
+      }
+    } else {
+      result = await blurWithApi(uprightUri);
+    }
+    return { ...result, method, uri: await saveBlurred(result, id) };
   } catch (e) {
     if (e instanceof PhotoBlurError) throw e;
     throw new PhotoBlurError(e instanceof Error ? e.message : 'Could not blur the photo', 'failed');

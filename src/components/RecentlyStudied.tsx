@@ -1,16 +1,19 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/Text';
-import { colors, font, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { useCampus } from '@/state/AppProviders';
 import { useRecent, type StudyVisit } from '@/state/RecentProvider';
 import { timeAgo } from '@/utils/time';
+import { makeStyles, useTheme } from '@/state/ThemeProvider';
 
 /** "Recently studied" on the Activity tab: a small card per spot with a personal ranking and notes. */
 export function RecentlyStudied({ now }: { now: Date }) {
+  const styles = useStyles();
+  const { font } = useTheme();
   const { visits } = useRecent();
   if (visits.length === 0) return null;
 
@@ -25,6 +28,8 @@ export function RecentlyStudied({ now }: { now: Date }) {
 }
 
 function VisitCard({ visit, now }: { visit: StudyVisit; now: Date }) {
+  const styles = useStyles();
+  const { colors, font } = useTheme();
   const { getSpot } = useCampus();
   const { updateVisit, removeVisit } = useRecent();
   const [open, setOpen] = useState(false);
@@ -108,7 +113,7 @@ function VisitCard({ visit, now }: { visit: StudyVisit; now: Date }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   section: { gap: spacing.md, marginBottom: spacing.xl },
   card: {
     padding: spacing.md,
@@ -135,4 +140,4 @@ const styles = StyleSheet.create({
   },
   remove: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-end' },
   removeText: { fontSize: 13, color: colors.danger },
-});
+}));

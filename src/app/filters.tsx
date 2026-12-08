@@ -1,15 +1,17 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
+import { AppSwitch } from '@/components/AppSwitch';
 import { Text } from '@/components/Text';
 
 import { Chip } from '@/components/Chip';
 import { NOISE_DISPLAY_LEVELS, noiseStyles } from '@/constants/labels';
-import { colors, font, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/useNow';
 import { useCampus, useFilters } from '@/state/AppProviders';
 import { filterSpots, MAX_GROUP_SIZE, type SpotFilters } from '@/utils/filterSpots';
+import { makeStyles, useTheme } from '@/state/ThemeProvider';
 
 type AmenityKey = keyof Pick<SpotFilters, 'outlets' | 'restroom' | 'food' | 'discussionRooms'>;
 
@@ -22,6 +24,8 @@ const AMENITY_ROWS: { key: AmenityKey; label: string }[] = [
 
 // DECISION: narrow down to the spot that fits my situation.
 export default function FiltersScreen() {
+  const styles = useStyles();
+  const { font } = useTheme();
   const { spots } = useCampus();
   const { filters, updateFilters, resetFilters } = useFilters();
   const now = useNow();
@@ -66,11 +70,7 @@ export default function FiltersScreen() {
           {AMENITY_ROWS.map((row) => (
             <View key={row.key} style={styles.switchRow}>
               <Text style={font.body}>{row.label}</Text>
-              <Switch
-                value={filters[row.key]}
-                onValueChange={(value) => updateFilters({ [row.key]: value })}
-                trackColor={{ true: colors.primary, false: colors.border }}
-              />
+              <AppSwitch value={filters[row.key]} onValueChange={(value) => updateFilters({ [row.key]: value })} label={row.label} />
             </View>
           ))}
         </Section>
@@ -108,6 +108,8 @@ export default function FiltersScreen() {
 }
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  const styles = useStyles();
+  const { font } = useTheme();
   return (
     <View style={styles.section}>
       <Text style={font.heading}>{title}</Text>
@@ -118,6 +120,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 }
 
 function StepButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled: boolean }) {
+  const styles = useStyles();
   return (
     <Pressable
       style={[styles.stepButton, disabled && styles.stepButtonDisabled]}
@@ -132,7 +135,7 @@ function StepButton({ label, onPress, disabled }: { label: string; onPress: () =
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
   content: { padding: spacing.lg, gap: spacing.xl },
   section: { gap: spacing.sm },
@@ -155,4 +158,4 @@ const styles = StyleSheet.create({
   footer: { padding: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border },
   primaryButton: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center' },
   primaryButtonText: { color: colors.surface, fontSize: 16, fontWeight: '700' },
-});
+}));

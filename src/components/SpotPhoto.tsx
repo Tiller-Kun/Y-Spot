@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Animated, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Platform, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radius } from '@/constants/theme';
+import { radius } from '@/constants/theme';
 import { spotPhotos } from '@/data/spotPhotos';
 import type { SpotCategory } from '@/types/spot';
+import { makeStyles, useTheme } from '@/state/ThemeProvider';
 
 const categoryIcon: Record<SpotCategory, keyof typeof Ionicons.glyphMap> = {
   library: 'library-outline',
@@ -30,6 +31,8 @@ interface Props {
 
 /** The spot's bundled cover photo, else its photoUrl, else a category icon. Photos fill the frame (cover). */
 export function SpotPhoto({ spotId, url, category, style, variant = 'full' }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const source = spotPhotos[spotId]?.[0] ?? (url ? { uri: url } : null);
   const thumbnail = variant === 'thumbnail';
   const [opacity] = useState(() => new Animated.Value(0));
@@ -52,7 +55,7 @@ export function SpotPhoto({ spotId, url, category, style, variant = 'full' }: Pr
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   frame: { overflow: 'hidden', backgroundColor: colors.primaryLight },
   placeholder: { alignItems: 'center', justifyContent: 'center' },
   // Inside the card's 1px border, so one less than the card's radius to sit flush.
@@ -61,4 +64,4 @@ const styles = StyleSheet.create({
   // pixel size, overriding top/left, and the frame clips it to one corner.
   fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   divider: { position: 'absolute', top: 0, right: 0, bottom: 0, width: 1, backgroundColor: colors.border },
-});
+}));

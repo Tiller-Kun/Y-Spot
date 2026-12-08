@@ -5,8 +5,8 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { SpinningY } from '@/components/SpinningY';
 import { fontAssets } from '@/constants/fonts';
-import { colors } from '@/constants/theme';
 import { useCampus } from '@/state/AppProviders';
+import { makeStyles } from '@/state/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -14,6 +14,7 @@ const MIN_SHOW_MS = 900; // long enough to see the Y spin even when loading is i
 
 // Shows a spinning Y while fonts and campus data load, then pops into the app.
 export function StartupGate({ children }: { children: ReactNode }) {
+  const styles = useStyles();
   const [fontsLoaded, fontError] = useFonts(fontAssets);
   const { loading } = useCampus();
   const [minElapsed, setMinElapsed] = useState(false);
@@ -58,7 +59,7 @@ export function StartupGate({ children }: { children: ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.background },
   overlay: { ...StyleSheet.absoluteFill as object, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primaryLight },
-});
+}));

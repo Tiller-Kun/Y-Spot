@@ -1,10 +1,13 @@
 import Constants from 'expo-constants';
-import { ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
+import { AppSwitch } from '@/components/AppSwitch';
+import { Chip } from '@/components/Chip';
 import { Text } from '@/components/Text';
 
-import { colors, font, radius, spacing } from '@/constants/theme';
+import { radius, spacing, type ThemeName } from '@/constants/theme';
 import { useCampus, usePrivacy, type PrivacyPrefs } from '@/state/AppProviders';
+import { makeStyles, useSetTheme, useTheme } from '@/state/ThemeProvider';
 
 const PRIVACY_ROWS: { key: keyof PrivacyPrefs; title: string; body: string }[] = [
   {
@@ -19,12 +22,30 @@ const PRIVACY_ROWS: { key: keyof PrivacyPrefs; title: string; body: string }[] =
   },
 ];
 
+const THEME_OPTIONS: { name: ThemeName; label: string; icon: 'moon-outline' | 'sunny-outline' }[] = [
+  { name: 'dark', label: 'Dark', icon: 'moon-outline' },
+  { name: 'light', label: 'Light', icon: 'sunny-outline' },
+];
+
 export default function ProfileScreen() {
+  const styles = useStyles();
+  const { name: themeName, font } = useTheme();
+  const setTheme = useSetTheme();
   const { source } = useCampus();
   const { prefs, setPref } = usePrivacy();
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
+      <View style={styles.card}>
+        <Text style={font.heading}>Appearance</Text>
+        {/* Each option has an icon and a word, and the chosen one is filled in, so it doesn't rely on color. */}
+        <View style={styles.options} accessibilityRole="radiogroup">
+          {THEME_OPTIONS.map((o) => (
+            <Chip key={o.name} label={o.label} icon={o.icon} selected={themeName === o.name} onPress={() => setTheme(o.name)} />
+          ))}
+        </View>
+      </View>
+
       <View style={styles.card}>
         <Text style={font.heading}>Privacy</Text>
         <Text style={font.caption}>Everything is off unless you turn it on. These features aren’t live yet, so nothing is shared.</Text>
@@ -34,11 +55,7 @@ export default function ProfileScreen() {
               <Text style={font.body}>{row.title}</Text>
               <Text style={font.caption}>{row.body}</Text>
             </View>
-            <Switch
-              value={prefs[row.key]}
-              onValueChange={(v) => setPref(row.key, v)}
-              trackColor={{ true: colors.primary, false: colors.border }}
-            />
+            <AppSwitch value={prefs[row.key]} onValueChange={(v) => setPref(row.key, v)} label={row.title} />
           </View>
         ))}
       </View>
@@ -64,7 +81,7 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: { padding: spacing.lg, gap: spacing.lg },
   card: {
     padding: spacing.lg,
@@ -75,4 +92,5 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.sm },
-});
+  options: { flexDirection: 'row', gap: spacing.sm, paddingTop: spacing.xs },
+}));

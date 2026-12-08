@@ -1,6 +1,5 @@
 import type Ionicons from '@expo/vector-icons/Ionicons';
 
-import { noiseColors } from '@/constants/theme';
 import type { AccessRule, Intent, NoiseLevel, SpotCategory } from '@/types/spot';
 
 // All user-facing wording for badges and filters lives here so it can be
@@ -41,14 +40,14 @@ export const NOISE_DISPLAY_LEVELS: { level: NoiseDisplayLevel; maxNoise: NoiseLe
   { level: 'talking', maxNoise: 'lively' },
 ];
 
-/** Single source for how each noise level looks: label, icon and colors. */
+/** Single source for how each noise level reads: label and icon (colors come from the theme). */
 export const noiseStyles: Record<
   NoiseDisplayLevel,
-  { label: string; icon: keyof typeof Ionicons.glyphMap; dark: { bg: string; fg: string; border?: string } }
+  { label: string; icon: keyof typeof Ionicons.glyphMap }
 > = {
-  silent: { label: 'Silent', icon: 'volume-mute-outline', dark: noiseColors.dark.silent },
-  quiet: { label: 'Quiet', icon: 'volume-low-outline', dark: noiseColors.dark.quiet },
-  talking: { label: 'Talking OK', icon: 'volume-medium-outline', dark: noiseColors.dark.talking },
+  silent: { label: 'Silent', icon: 'volume-mute-outline' },
+  quiet: { label: 'Quiet', icon: 'volume-low-outline' },
+  talking: { label: 'Talking OK', icon: 'volume-medium-outline' },
 };
 
 export function noiseLabel(noise: NoiseLevel): string {

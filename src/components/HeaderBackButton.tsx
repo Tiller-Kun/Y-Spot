@@ -1,15 +1,18 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { Text } from '@/components/Text';
-import { colors, spacing } from '@/constants/theme';
+import { spacing } from '@/constants/theme';
+import { makeStyles, useTheme } from '@/state/ThemeProvider';
 
 /**
  * Our own back button. The system one ignores `headerTintColor` on some iOS versions
- * and shows up dark on the dark header, so this one is always white.
+ * and can come out the wrong color on our header, so this one always matches the text.
  */
 export function HeaderBackButton() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <Pressable
       onPress={() => (router.canGoBack() ? router.back() : router.navigate('/'))}
@@ -24,7 +27,7 @@ export function HeaderBackButton() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   button: { flexDirection: 'row', alignItems: 'center', paddingRight: spacing.md },
   label: { fontSize: 17, color: colors.text },
-});
+}));

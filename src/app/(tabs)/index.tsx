@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,15 +10,18 @@ import { Chip } from '@/components/Chip';
 import { ErrorState, LoadingState } from '@/components/ScreenStates';
 import { SpotCard } from '@/components/SpotCard';
 import { INTENT_OPTIONS } from '@/constants/labels';
-import { colors, font, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { CARD_GAP, useCardGrid } from '@/hooks/useCardGrid';
 import { useNow } from '@/hooks/useNow';
 import { useCampus, useFilters } from '@/state/AppProviders';
 import { countAdvancedFilters, filterSpots } from '@/utils/filterSpots';
 import { isOpenAt } from '@/utils/hours';
+import { makeStyles, useTheme } from '@/state/ThemeProvider';
 
 // DISCOVERY: the home screen shows where you can study right away, with no login or popups.
 export default function DiscoverScreen() {
+  const styles = useStyles();
+  const { colors, font } = useTheme();
   const { spots, source, loading, error, reload } = useCampus();
   const { filters, updateFilters } = useFilters();
   const now = useNow();
@@ -130,7 +133,7 @@ export default function DiscoverScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, font }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   list: { padding: spacing.lg, paddingBottom: spacing.xl },
   header: { gap: spacing.md, marginBottom: spacing.md },
@@ -171,4 +174,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryLight,
   },
   emptyText: { ...font.caption, textAlign: 'center', padding: spacing.xl },
-});
+}));

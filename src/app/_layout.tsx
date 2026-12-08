@@ -2,21 +2,34 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-import { colors } from "@/constants/theme";
 import { HeaderBackButton } from "@/components/HeaderBackButton";
 import { StartupGate } from "@/components/StartupGate";
 import { AppProviders } from "@/state/AppProviders";
+import { ThemeProvider, useTheme } from "@/state/ThemeProvider";
 
 export default function RootLayout() {
   return (
     // Gesture handler needs a root view above every GestureDetector (the photo viewer).
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <AppProviders>
-        <StartupGate>
-          <StatusBar style="light" />
+      <ThemeProvider>
+        <AppProviders>
+          <StartupGate>
+            <ThemedStack />
+          </StartupGate>
+        </AppProviders>
+      </ThemeProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+function ThemedStack() {
+  const { name, colors } = useTheme();
+  return (
+    <>
+      <StatusBar style={name === "dark" ? "light" : "dark"} />
           <Stack
             screenOptions={{
-              headerTintColor: colors.text, // white back button and header icons
+              headerTintColor: colors.text, // back button and header icons match the text
               headerStyle: { backgroundColor: colors.background },
               headerShadowVisible: false,
               headerTitleStyle: { color: colors.text },
@@ -37,8 +50,6 @@ export default function RootLayout() {
               options={{ title: "Filters", presentation: "modal" }}
             />
           </Stack>
-        </StartupGate>
-      </AppProviders>
-    </GestureHandlerRootView>
+    </>
   );
 }

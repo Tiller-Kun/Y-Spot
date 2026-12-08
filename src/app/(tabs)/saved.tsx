@@ -1,18 +1,21 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Pressable, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 
 import { EmptyState } from '@/components/ScreenStates';
 import { RecentlyStudied } from '@/components/RecentlyStudied';
 import { SpotCard } from '@/components/SpotCard';
-import { colors, font, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { CARD_GAP, useCardGrid } from '@/hooks/useCardGrid';
 import { useNow } from '@/hooks/useNow';
 import { submitSpotSuggestion } from '@/services/suggestions';
 import { useCampus, useSaved } from '@/state/AppProviders';
+import { makeStyles, useTheme } from '@/state/ThemeProvider';
 
 export default function SavedScreen() {
+  const styles = useStyles();
+  const { font } = useTheme();
   const { spots } = useCampus();
   const { savedIds } = useSaved();
   const now = useNow();
@@ -46,6 +49,8 @@ export default function SavedScreen() {
 
 /** "Tell us about a spot we missed." Suggestions go to the team for review. */
 function ShareSpotCard() {
+  const styles = useStyles();
+  const { colors, font } = useTheme();
   const [name, setName] = useState('');
   const [details, setDetails] = useState('');
   const [sending, setSending] = useState(false);
@@ -102,7 +107,7 @@ function ShareSpotCard() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   list: { padding: spacing.lg, flexGrow: 1 },
   heading: { marginBottom: spacing.md },
   share: {
@@ -126,4 +131,4 @@ const styles = StyleSheet.create({
   multiline: { minHeight: 72, textAlignVertical: 'top' },
   send: { alignSelf: 'flex-end', backgroundColor: colors.primary, borderRadius: radius.md, paddingHorizontal: spacing.xl, paddingVertical: spacing.sm },
   sendText: { color: colors.surface, fontWeight: '700' },
-});
+}));

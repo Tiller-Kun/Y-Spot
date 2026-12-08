@@ -2,11 +2,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { EmptyState } from '@/components/ScreenStates';
 import { Text } from '@/components/Text';
-import { colors, font, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/useNow';
 import { useRemotePhotos } from '@/hooks/useRemotePhotos';
 import { blurMethod, blurPhoto, discardPhoto, PhotoBlurError } from '@/services/photoBlur';
@@ -15,6 +15,7 @@ import { useCampus } from '@/state/AppProviders';
 import { usePhotos, type SharedPhoto } from '@/state/PhotosProvider';
 import { useRecent } from '@/state/RecentProvider';
 import { timeAgo } from '@/utils/time';
+import { makeStyles, useTheme } from '@/state/ThemeProvider';
 
 const PHOTO_RULES = [
   'Avoid faces and people where you can (faces are blurred automatically)',
@@ -34,6 +35,8 @@ const PICKER_OPTIONS = { mediaTypes: ['images'] as ImagePicker.MediaType[], qual
 // After tapping "Select" on a spot: optionally share a photo, then see recent
 // photos of the space (a "live-ish" look at how busy it is).
 export default function SelectSpotScreen() {
+  const styles = useStyles();
+  const { colors, font } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getSpot } = useCampus();
   const { photosFor, addPhoto, markUploaded } = usePhotos();
@@ -289,6 +292,8 @@ function ShareButton({
   disabled: boolean;
   secondary?: boolean;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const fg = secondary ? colors.text : colors.surface;
   return (
     <Pressable
@@ -303,7 +308,7 @@ function ShareButton({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.lg },
   card: {
@@ -349,4 +354,4 @@ const styles = StyleSheet.create({
   },
   footer: { padding: spacing.lg, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
   recentHeader: { justifyContent: 'space-between' },
-});
+}));

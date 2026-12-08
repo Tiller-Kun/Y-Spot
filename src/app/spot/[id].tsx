@@ -12,12 +12,13 @@ import { PhotoViewer } from '@/components/PhotoViewer';
 import { EmptyState } from '@/components/ScreenStates';
 import { SpotPhoto } from '@/components/SpotPhoto';
 import { ACCESS_LABELS, bilingual, CATEGORY_LABELS, PHOTO_LABELS } from '@/constants/labels';
-import { colors, font, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/useNow';
 import { useSpotGallery } from '@/hooks/useSpotGallery';
 import { useCampus, useSaved } from '@/state/AppProviders';
 import type { Amenities } from '@/types/spot';
 import { formatRange, openStatus, openStatusTone } from '@/utils/hours';
+import { makeStyles, useTheme } from '@/state/ThemeProvider';
 
 /** Widest the page content gets on tablets and desktop browsers. */
 const MAX_CONTENT_WIDTH = 720;
@@ -32,6 +33,8 @@ const AMENITY_LABELS: Record<keyof Amenities, string> = {
 
 // Spot detail: everything you need to decide before walking over.
 export default function SpotDetailScreen() {
+  const styles = useStyles();
+  const { colors, font } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getSpot, getBuilding } = useCampus();
   const { isSaved, toggleSaved } = useSaved();
@@ -161,6 +164,7 @@ export default function SpotDetailScreen() {
 
 /** A soft dark fade along the photo's bottom edge, under the expand icon. */
 function HeroShade() {
+  const styles = useStyles();
   return (
     <Svg style={[StyleSheet.absoluteFill, styles.noTouch]} width="100%" height="100%">
       <Defs>
@@ -175,6 +179,8 @@ function HeroShade() {
 }
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  const styles = useStyles();
+  const { font } = useTheme();
   return (
     <View style={styles.card}>
       <Text style={font.heading}>{title}</Text>
@@ -184,6 +190,8 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 }
 
 function Row({ icon, text, muted }: { icon: keyof typeof Ionicons.glyphMap; text: string; muted?: boolean }) {
+  const styles = useStyles();
+  const { colors, font } = useTheme();
   return (
     <View style={styles.row}>
       <Ionicons name={icon} size={18} color={muted ? colors.textMuted : colors.primary} />
@@ -192,7 +200,7 @@ function Row({ icon, text, muted }: { icon: keyof typeof Ionicons.glyphMap; text
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   // Capped and centred on wide screens so the photo and the cards line up.
   content: { paddingBottom: spacing.xl, gap: spacing.lg, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
@@ -251,4 +259,4 @@ const styles = StyleSheet.create({
   primary: { backgroundColor: colors.primary },
   secondary: { backgroundColor: colors.primaryLight },
   buttonText: { fontSize: 16, fontWeight: '700' },
-});
+}));

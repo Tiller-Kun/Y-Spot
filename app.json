@@ -11,6 +11,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.yspot.app",
       "adaptiveIcon": {
         "backgroundColor": "#E8EEF8",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -26,11 +27,30 @@
       "expo-router",
       "expo-status-bar",
       "expo-font",
-      ["expo-splash-screen", { "backgroundColor": "#0D111C", "image": "./assets/splash-icon.png", "imageWidth": 120 }],
-      ["expo-image-picker", { "photosPermission": "Y-Spot uses your photos so you can share how a study spot looks.", "cameraPermission": "Y-Spot uses your camera so you can share how a study spot looks.", "microphonePermission": false }]
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0D111C",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Y-Spot uses your photos so you can share how a study spot looks.",
+          "cameraPermission": "Y-Spot uses your camera so you can share how a study spot looks.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "9349f302-9566-4075-a037-0722a6ba6933"
+      }
     }
   }
 }

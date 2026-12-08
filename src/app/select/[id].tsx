@@ -223,7 +223,7 @@ export default function SelectSpotScreen() {
               {method === 'device'
                 ? 'Faces are blurred on your phone before saving; the original isn’t kept. Shared photos are visible to everyone.'
                 : method === 'api'
-                  ? `Test mode: photos are sent to Floutage, an outside service, to blur faces. The original isn’t kept, and shared photos are visible to everyone.${
+                  ? `Photos are sent to Floutage, an outside service, to blur faces. The original isn’t kept, and shared photos are visible to everyone.${
                       apiRemaining != null ? ` ${apiRemaining} free ${apiRemaining === 1 ? 'blur' : 'blurs'} left today.` : ' About 10 free blurs a day.'
                     }`
                   : 'Photo sharing needs the Y-Spot app build.'}

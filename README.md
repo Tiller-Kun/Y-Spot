@@ -29,7 +29,7 @@ npm start
 
 Scan the QR code with the **Expo Go** app to run Y-Spot on your phone, or press `w` to open it in a browser.
 
-The app runs on bundled sample data by default. To connect a Supabase backend, copy `.env.example` to `.env` and fill in your project URL and anon key.
+The app connects to the shared Y-Spot Supabase project out of the box. To use your own project instead, copy `.env.example` to `.env` and fill in its URL and publishable key.
 
 ## Note
 

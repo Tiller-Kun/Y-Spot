@@ -6,6 +6,7 @@ import { AppSwitch } from '@/components/AppSwitch';
 import { Text } from '@/components/Text';
 
 import { Chip } from '@/components/Chip';
+import { RibbonBackground } from '@/components/RibbonBackground';
 import { NOISE_DISPLAY_LEVELS, noiseStyles } from '@/constants/labels';
 import { radius, spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/useNow';
@@ -36,60 +37,63 @@ export default function FiltersScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Section title="Noise Level" hint="Show spots up to this loud">
-          <View style={styles.wrap}>
-            {NOISE_DISPLAY_LEVELS.map(({ level, maxNoise }) => (
-              <Chip
-                key={level}
-                label={noiseStyles[level].label}
-                selected={filters.maxNoise === maxNoise}
-                onPress={() => updateFilters({ maxNoise })}
-              />
-            ))}
-          </View>
-        </Section>
-
-        <Section title="Group Size">
-          <View style={styles.stepper}>
-            <StepButton
-              label="−"
-              disabled={groupSize <= 1}
-              onPress={() => updateFilters({ groupSize: Math.max(1, groupSize - 1) })}
-            />
-            <Text style={styles.stepValue}>{groupSize >= MAX_GROUP_SIZE ? `${MAX_GROUP_SIZE}+` : groupSize}</Text>
-            <StepButton
-              label="+"
-              disabled={groupSize >= MAX_GROUP_SIZE}
-              onPress={() => updateFilters({ groupSize: Math.min(MAX_GROUP_SIZE, groupSize + 1) })}
-            />
-          </View>
-        </Section>
-
-        <Section title="Amenities">
-          {AMENITY_ROWS.map((row) => (
-            <View key={row.key} style={styles.switchRow}>
-              <Text style={font.body}>{row.label}</Text>
-              <AppSwitch value={filters[row.key]} onValueChange={(value) => updateFilters({ [row.key]: value })} label={row.label} />
-            </View>
-          ))}
-        </Section>
-
-        {departments.length > 0 && (
-          <Section title="Nearby Department">
+      <View style={styles.body}>
+        <RibbonBackground />
+        <ScrollView contentContainerStyle={styles.content}>
+          <Section title="Noise Level" hint="Show spots up to this loud">
             <View style={styles.wrap}>
-              <Chip label="Any" selected={filters.department === null} onPress={() => updateFilters({ department: null })} />
-              {departments.map((d) => (
-                <Chip key={d} label={d} selected={filters.department === d} onPress={() => updateFilters({ department: d })} />
+              {NOISE_DISPLAY_LEVELS.map(({ level, maxNoise }) => (
+                <Chip
+                  key={level}
+                  label={noiseStyles[level].label}
+                  selected={filters.maxNoise === maxNoise}
+                  onPress={() => updateFilters({ maxNoise })}
+                />
               ))}
             </View>
           </Section>
-        )}
 
-        <Pressable onPress={resetFilters} accessibilityRole="button">
-          <Text style={styles.reset}>Reset All Filters</Text>
-        </Pressable>
-      </ScrollView>
+          <Section title="Group Size">
+            <View style={styles.stepper}>
+              <StepButton
+                label="−"
+                disabled={groupSize <= 1}
+                onPress={() => updateFilters({ groupSize: Math.max(1, groupSize - 1) })}
+              />
+              <Text style={styles.stepValue}>{groupSize >= MAX_GROUP_SIZE ? `${MAX_GROUP_SIZE}+` : groupSize}</Text>
+              <StepButton
+                label="+"
+                disabled={groupSize >= MAX_GROUP_SIZE}
+                onPress={() => updateFilters({ groupSize: Math.min(MAX_GROUP_SIZE, groupSize + 1) })}
+              />
+            </View>
+          </Section>
+
+          <Section title="Amenities">
+            {AMENITY_ROWS.map((row) => (
+              <View key={row.key} style={styles.switchRow}>
+                <Text style={font.body}>{row.label}</Text>
+                <AppSwitch value={filters[row.key]} onValueChange={(value) => updateFilters({ [row.key]: value })} label={row.label} />
+              </View>
+            ))}
+          </Section>
+
+          {departments.length > 0 && (
+            <Section title="Nearby Department">
+              <View style={styles.wrap}>
+                <Chip label="Any" selected={filters.department === null} onPress={() => updateFilters({ department: null })} />
+                {departments.map((d) => (
+                  <Chip key={d} label={d} selected={filters.department === d} onPress={() => updateFilters({ department: d })} />
+                ))}
+              </View>
+            </Section>
+          )}
+
+          <Pressable onPress={resetFilters} accessibilityRole="button">
+            <Text style={styles.reset}>Reset All Filters</Text>
+          </Pressable>
+        </ScrollView>
+      </View>
 
       <View style={styles.footer}>
         <Pressable
@@ -137,6 +141,7 @@ function StepButton({ label, onPress, disabled }: { label: string; onPress: () =
 
 const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
+  body: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.xl },
   section: { gap: spacing.sm },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

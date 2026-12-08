@@ -134,7 +134,8 @@ export default function DiscoverScreen() {
 }
 
 const useStyles = makeStyles(({ colors, font }) => ({
-  screen: { flex: 1, backgroundColor: colors.background },
+  // Transparent so the ribbons drawn behind the tabs (see (tabs)/_layout.tsx) show through.
+  screen: { flex: 1 },
   list: { padding: spacing.lg, paddingBottom: spacing.xl },
   header: { gap: spacing.md, marginBottom: spacing.md },
   chipRow: { gap: spacing.sm },

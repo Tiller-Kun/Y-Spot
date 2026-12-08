@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Platform, Pressable, ScrollView, View } from 'react-native';
 
+import { RibbonBackground } from '@/components/RibbonBackground';
 import { EmptyState } from '@/components/ScreenStates';
 import { Text } from '@/components/Text';
 import { radius, spacing } from '@/constants/theme';
@@ -151,111 +152,114 @@ export default function SelectSpotScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <View style={{ gap: 2 }}>
-          <Text style={font.title}>{spot.name}</Text>
-          <Text style={font.caption}>Sharing a photo is optional. Tap Study Here when you’re ready to settle in.</Text>
-        </View>
+      <View style={styles.scroll}>
+        <RibbonBackground />
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+          <View style={{ gap: 2 }}>
+            <Text style={font.title}>{spot.name}</Text>
+            <Text style={font.caption}>Sharing a photo is optional. Tap Study Here when you’re ready to settle in.</Text>
+          </View>
 
-        <View style={styles.card}>
-          <Text style={font.heading}>Share A Photo (Optional)</Text>
-          <Text style={font.body}>Help others see how the space looks right now. Please keep it anonymous:</Text>
-          {PHOTO_RULES.map((rule) => (
-            <View key={rule} style={styles.row}>
-              <Ionicons name="checkmark-circle-outline" size={18} color={colors.primary} />
-              <Text style={[font.body, { flex: 1 }]}>{rule}</Text>
-            </View>
-          ))}
-
-          <Pressable
-            style={styles.row}
-            onPress={() => setAgreed((a) => !a)}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: agreed }}
-          >
-            <Ionicons name={agreed ? 'checkbox' : 'square-outline'} size={24} color={colors.primary} />
-            <Text style={[font.body, { flex: 1 }]}>My photo has no names, screens or other personal information.</Text>
-          </Pressable>
-
-          {preview ? (
-            <View style={styles.preview}>
-              <Image
-                source={{ uri: preview.uri }}
-                style={styles.previewPhoto}
-                resizeMode="contain"
-                accessibilityLabel="Your blurred photo" />
-              <Text style={font.body}>
-                {preview.facesBlurred === 0
-                  ? 'No faces found.'
-                  : `${preview.facesBlurred} ${preview.facesBlurred === 1 ? 'face' : 'faces'} blurred.`}{' '}
-                Check that no faces, names or screens are still visible.
-              </Text>
-              <View style={styles.buttons}>
-                <ShareButton icon="trash-outline" label="Discard" onPress={discardPreview} disabled={false} secondary />
-                <ShareButton icon="checkmark" label="Share Photo" onPress={sharePreview} disabled={false} />
+          <View style={styles.card}>
+            <Text style={font.heading}>Share A Photo (Optional)</Text>
+            <Text style={font.body}>Help others see how the space looks right now. Please keep it anonymous:</Text>
+            {PHOTO_RULES.map((rule) => (
+              <View key={rule} style={styles.row}>
+                <Ionicons name="checkmark-circle-outline" size={18} color={colors.primary} />
+                <Text style={[font.body, { flex: 1 }]}>{rule}</Text>
               </View>
-            </View>
-          ) : blurring ? (
-            <View style={[styles.row, styles.blurring]}>
-              <ActivityIndicator color={colors.primary} />
-              <Text style={font.body}>Blurring faces…</Text>
-            </View>
-          ) : (
-            <View style={styles.buttons}>
-              <ShareButton
-                icon="camera-outline"
-                label="Take Photo"
-                onPress={takePhoto}
-                disabled={!agreed || !method}
-              />
-              <ShareButton
-                icon="images-outline"
-                label="Choose Photo"
-                onPress={choosePhoto}
-                disabled={!agreed || !method}
-              />
-            </View>
-          )}
-          <Text style={styles.note}>
-            {method === 'device'
-              ? 'Faces are blurred on your phone before saving; the original isn’t kept. Shared photos are visible to everyone.'
-              : method === 'api'
-                ? `Test mode: photos are sent to Floutage, an outside service, to blur faces. The original isn’t kept, and shared photos are visible to everyone.${
-                    apiRemaining != null ? ` ${apiRemaining} free ${apiRemaining === 1 ? 'blur' : 'blurs'} left today.` : ' About 10 free blurs a day.'
-                  }`
-                : 'Photo sharing needs the Y-Spot app build.'}
-          </Text>
-        </View>
+            ))}
 
-        <View style={styles.card}>
-          <View style={[styles.row, styles.recentHeader]}>
-            <Text style={[font.heading, { flex: 1 }]}>Recent Photos</Text>
-            {remote.loading ? (
-              <ActivityIndicator color={colors.primary} />
+            <Pressable
+              style={styles.row}
+              onPress={() => setAgreed((a) => !a)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: agreed }}
+            >
+              <Ionicons name={agreed ? 'checkbox' : 'square-outline'} size={24} color={colors.primary} />
+              <Text style={[font.body, { flex: 1 }]}>My photo has no names, screens or other personal information.</Text>
+            </Pressable>
+
+            {preview ? (
+              <View style={styles.preview}>
+                <Image
+                  source={{ uri: preview.uri }}
+                  style={styles.previewPhoto}
+                  resizeMode="contain"
+                  accessibilityLabel="Your blurred photo" />
+                <Text style={font.body}>
+                  {preview.facesBlurred === 0
+                    ? 'No faces found.'
+                    : `${preview.facesBlurred} ${preview.facesBlurred === 1 ? 'face' : 'faces'} blurred.`}{' '}
+                  Check that no faces, names or screens are still visible.
+                </Text>
+                <View style={styles.buttons}>
+                  <ShareButton icon="trash-outline" label="Discard" onPress={discardPreview} disabled={false} secondary />
+                  <ShareButton icon="checkmark" label="Share Photo" onPress={sharePreview} disabled={false} />
+                </View>
+              </View>
+            ) : blurring ? (
+              <View style={[styles.row, styles.blurring]}>
+                <ActivityIndicator color={colors.primary} />
+                <Text style={font.body}>Blurring faces…</Text>
+              </View>
             ) : (
-              <Pressable onPress={remote.reload} hitSlop={10} accessibilityRole="button" accessibilityLabel="Refresh photos">
-                <Ionicons name="refresh" size={20} color={colors.primary} />
-              </Pressable>
+              <View style={styles.buttons}>
+                <ShareButton
+                  icon="camera-outline"
+                  label="Take Photo"
+                  onPress={takePhoto}
+                  disabled={!agreed || !method}
+                />
+                <ShareButton
+                  icon="images-outline"
+                  label="Choose Photo"
+                  onPress={choosePhoto}
+                  disabled={!agreed || !method}
+                />
+              </View>
+            )}
+            <Text style={styles.note}>
+              {method === 'device'
+                ? 'Faces are blurred on your phone before saving; the original isn’t kept. Shared photos are visible to everyone.'
+                : method === 'api'
+                  ? `Test mode: photos are sent to Floutage, an outside service, to blur faces. The original isn’t kept, and shared photos are visible to everyone.${
+                      apiRemaining != null ? ` ${apiRemaining} free ${apiRemaining === 1 ? 'blur' : 'blurs'} left today.` : ' About 10 free blurs a day.'
+                    }`
+                  : 'Photo sharing needs the Y-Spot app build.'}
+            </Text>
+          </View>
+
+          <View style={styles.card}>
+            <View style={[styles.row, styles.recentHeader]}>
+              <Text style={[font.heading, { flex: 1 }]}>Recent Photos</Text>
+              {remote.loading ? (
+                <ActivityIndicator color={colors.primary} />
+              ) : (
+                <Pressable onPress={remote.reload} hitSlop={10} accessibilityRole="button" accessibilityLabel="Refresh photos">
+                  <Ionicons name="refresh" size={20} color={colors.primary} />
+                </Pressable>
+              )}
+            </View>
+            {remote.failed && <Text style={font.caption}>Couldn’t load everyone’s photos. Showing yours only.</Text>}
+            {photos.length === 0 ? (
+              <Text style={font.caption}>No photos yet. Be the first to share one.</Text>
+            ) : (
+              <View style={styles.grid}>
+                {photos.map((p) => (
+                  <View key={p.key} style={styles.tile}>
+                    <Image source={{ uri: p.uri }} style={styles.photo} accessibilityLabel={`Photo of ${spot.name}`} />
+                    <Text style={styles.ago}>
+                      {timeAgo(p.takenAt, now)}
+                      {p.label ? ` · ${p.label}` : ''}
+                    </Text>
+                  </View>
+                ))}
+              </View>
             )}
           </View>
-          {remote.failed && <Text style={font.caption}>Couldn’t load everyone’s photos. Showing yours only.</Text>}
-          {photos.length === 0 ? (
-            <Text style={font.caption}>No photos yet. Be the first to share one.</Text>
-          ) : (
-            <View style={styles.grid}>
-              {photos.map((p) => (
-                <View key={p.key} style={styles.tile}>
-                  <Image source={{ uri: p.uri }} style={styles.photo} accessibilityLabel={`Photo of ${spot.name}`} />
-                  <Text style={styles.ago}>
-                    {timeAgo(p.takenAt, now)}
-                    {p.label ? ` · ${p.label}` : ''}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          )}
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </View>
       <View style={styles.footer}>
         <Pressable
           style={[styles.studyButton, blurring && { opacity: 0.4 }]}

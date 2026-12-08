@@ -2,18 +2,29 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { usePersistentState } from '@/hooks/usePersistentState';
-import { makeFont, noiseColors, palettes, type Font, type NoiseColors, type Palette, type ThemeName } from '@/constants/theme';
+import {
+  makeFont,
+  noiseColors,
+  palettes,
+  ribbonColors,
+  type Font,
+  type NoiseColors,
+  type Palette,
+  type RibbonTokens,
+  type ThemeName,
+} from '@/constants/theme';
 
 export interface Theme {
   name: ThemeName;
   colors: Palette;
   font: Font;
   noise: Record<'silent' | 'quiet' | 'talking', NoiseColors>;
+  ribbon: RibbonTokens;
 }
 
 const themes: Record<ThemeName, Theme> = {
-  dark: { name: 'dark', colors: palettes.dark, font: makeFont(palettes.dark), noise: noiseColors.dark },
-  light: { name: 'light', colors: palettes.light, font: makeFont(palettes.light), noise: noiseColors.light },
+  dark: { name: 'dark', colors: palettes.dark, font: makeFont(palettes.dark), noise: noiseColors.dark, ribbon: ribbonColors.dark },
+  light: { name: 'light', colors: palettes.light, font: makeFont(palettes.light), noise: noiseColors.light, ribbon: ribbonColors.light },
 };
 
 interface ThemeContextValue {

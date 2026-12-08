@@ -90,6 +90,24 @@ export const noiseColors: Record<ThemeName, Record<'silent' | 'quiet' | 'talking
   },
 };
 
+export interface RibbonTokens {
+  /** The 4 gradient stops of the background ribbons (RibbonBackground), in order. */
+  ribbon1: string;
+  ribbon2: string;
+  ribbon3: string;
+  ribbon4: string;
+  /** Whole-ribbon opacity (the only opacity applied besides each line's own fade). */
+  ribbonOpacity: number;
+}
+
+// Decorative "framing ribbons" behind most screens: periwinkle tying into primary, then
+// rose, peach and gold. None is a color a badge uses for meaning (no red/coral, saturated
+// green or noise violet).
+export const ribbonColors: Record<ThemeName, RibbonTokens> = {
+  dark: { ribbon1: '#8FB4FF', ribbon2: '#E8A1C0', ribbon3: '#F6B48A', ribbon4: '#F4C766', ribbonOpacity: 0.55 },
+  light: { ribbon1: '#8FA2F0', ribbon2: '#D98BB0', ribbon3: '#F2A272', ribbon4: '#E9B44C', ribbonOpacity: 0.5 },
+};
+
 export const spacing = {
   xs: 4,
   sm: 8,

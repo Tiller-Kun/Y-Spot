@@ -11,6 +11,7 @@ import { BusyBadge } from '@/components/BusyBadge';
 import { PhotoViewer } from '@/components/PhotoViewer';
 import { EmptyState } from '@/components/ScreenStates';
 import { SpotPhoto } from '@/components/SpotPhoto';
+import { RibbonBackground } from '@/components/RibbonBackground';
 import { ACCESS_LABELS, bilingual, CATEGORY_LABELS, PHOTO_LABELS } from '@/constants/labels';
 import { radius, spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/useNow';
@@ -70,71 +71,75 @@ export default function SpotDetailScreen() {
           ),
         }}
       />
-      <ScrollView contentContainerStyle={styles.content}>
-        {hasCover ? (
-          <Pressable
-            onPress={() => setViewerIndex(0)}
-            style={({ pressed }) => [styles.hero, pressed && styles.heroPressed]}
-            accessibilityRole="imagebutton"
-            accessibilityLabel={bilingual(PHOTO_LABELS.openViewer)}
-          >
-            <SpotPhoto spotId={spot.id} url={spot.photoUrl} category={spot.category} style={StyleSheet.absoluteFill} />
-            <HeroShade />
-            <View style={styles.expand}>
-              <Ionicons name="expand-outline" size={16} color="#fff" />
+      {/* Ribbon B only (bottom right), so nothing sits behind the hero photo. */}
+      <View style={styles.body}>
+        <RibbonBackground ribbons="b" />
+        <ScrollView contentContainerStyle={styles.content}>
+          {hasCover ? (
+            <Pressable
+              onPress={() => setViewerIndex(0)}
+              style={({ pressed }) => [styles.hero, pressed && styles.heroPressed]}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={bilingual(PHOTO_LABELS.openViewer)}
+            >
+              <SpotPhoto spotId={spot.id} url={spot.photoUrl} category={spot.category} style={StyleSheet.absoluteFill} />
+              <HeroShade />
+              <View style={styles.expand}>
+                <Ionicons name="expand-outline" size={16} color="#fff" />
+              </View>
+            </Pressable>
+          ) : (
+            <SpotPhoto spotId={spot.id} url={spot.photoUrl} category={spot.category} style={styles.placeholder} />
+          )}
+
+          <View style={styles.block}>
+            <Text style={font.title}>{spot.name}</Text>
+            <Text style={font.caption}>
+              {spot.nameKo} · {building?.name ?? 'Unknown building'} · {CATEGORY_LABELS[spot.category]}
+            </Text>
+            <View style={styles.badges}>
+              <BusyBadge occupancy={spot.busyByHour[now.getHours()] ?? 0} />
+              <NoiseBadge noise={spot.noise} />
+              <Badge label={status.label} tone={openStatusTone(status)} icon="time-outline" />
+              <Badge label={ACCESS_LABELS[spot.access]} tone={spot.access === 'open' ? 'info' : 'warning'} icon="key-outline" />
+              <Badge
+                label={spot.groupSize.max === 1 ? 'Solo seats' : `Up to ${spot.groupSize.max} people`}
+                tone="info"
+                icon="people-outline"
+              />
             </View>
-          </Pressable>
-        ) : (
-          <SpotPhoto spotId={spot.id} url={spot.photoUrl} category={spot.category} style={styles.placeholder} />
-        )}
-
-        <View style={styles.block}>
-          <Text style={font.title}>{spot.name}</Text>
-          <Text style={font.caption}>
-            {spot.nameKo} · {building?.name ?? 'Unknown building'} · {CATEGORY_LABELS[spot.category]}
-          </Text>
-          <View style={styles.badges}>
-            <BusyBadge occupancy={spot.busyByHour[now.getHours()] ?? 0} />
-            <NoiseBadge noise={spot.noise} />
-            <Badge label={status.label} tone={openStatusTone(status)} icon="time-outline" />
-            <Badge label={ACCESS_LABELS[spot.access]} tone={spot.access === 'open' ? 'info' : 'warning'} icon="key-outline" />
-            <Badge
-              label={spot.groupSize.max === 1 ? 'Solo seats' : `Up to ${spot.groupSize.max} people`}
-              tone="info"
-              icon="people-outline"
-            />
+            <Text style={font.caption}>Estimated typical pattern, not live data.</Text>
           </View>
-          <Text style={font.caption}>Estimated typical pattern, not live data.</Text>
-        </View>
 
-        <Card title="Getting There">
-          <Row icon="walk-outline" text={`${spot.walkMinutesFromMainGate} min walk from the main gate`} />
-          <Row icon="enter-outline" text={spot.entranceHint} />
-          <Row icon="layers-outline" text={`Floor: ${spot.floor}`} />
-          {/* Directions are optional; the map shows where the spot is. */}
-          {spot.directions.trim() !== '' && <Text style={font.body}>{spot.directions}</Text>}
-        </Card>
+          <Card title="Getting There">
+            <Row icon="walk-outline" text={`${spot.walkMinutesFromMainGate} min walk from the main gate`} />
+            <Row icon="enter-outline" text={spot.entranceHint} />
+            <Row icon="layers-outline" text={`Floor: ${spot.floor}`} />
+            {/* Directions are optional; the map shows where the spot is. */}
+            {spot.directions.trim() !== '' && <Text style={font.body}>{spot.directions}</Text>}
+          </Card>
 
-        <Card title="Before You Go">
-          <Row icon="calendar-outline" text={`Weekdays ${formatRange(spot.hours.weekdays)}`} />
-          <Row icon="calendar-outline" text={`Weekends ${formatRange(spot.hours.weekends)}`} />
-          {(Object.keys(AMENITY_LABELS) as (keyof Amenities)[]).map((key) => (
-            <Row
-              key={key}
-              icon={spot.amenities[key] ? 'checkmark-circle-outline' : 'close-circle-outline'}
-              text={AMENITY_LABELS[key]}
-              muted={!spot.amenities[key]}
-            />
-          ))}
-        </Card>
+          <Card title="Before You Go">
+            <Row icon="calendar-outline" text={`Weekdays ${formatRange(spot.hours.weekdays)}`} />
+            <Row icon="calendar-outline" text={`Weekends ${formatRange(spot.hours.weekends)}`} />
+            {(Object.keys(AMENITY_LABELS) as (keyof Amenities)[]).map((key) => (
+              <Row
+                key={key}
+                icon={spot.amenities[key] ? 'checkmark-circle-outline' : 'close-circle-outline'}
+                text={AMENITY_LABELS[key]}
+                muted={!spot.amenities[key]}
+              />
+            ))}
+          </Card>
 
-        {spot.tip && (
-          <View style={styles.tip}>
-            <Ionicons name="bulb-outline" size={18} color={colors.primary} />
-            <Text style={styles.tipText}>{spot.tip}</Text>
-          </View>
-        )}
-      </ScrollView>
+          {spot.tip && (
+            <View style={styles.tip}>
+              <Ionicons name="bulb-outline" size={18} color={colors.primary} />
+              <Text style={styles.tipText}>{spot.tip}</Text>
+            </View>
+          )}
+        </ScrollView>
+      </View>
 
       <View style={styles.footer}>
         <View style={styles.footerInner}>
@@ -202,6 +207,7 @@ function Row({ icon, text, muted }: { icon: keyof typeof Ionicons.glyphMap; text
 
 const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
+  body: { flex: 1 },
   // Capped and centred on wide screens so the photo and the cards line up.
   content: { paddingBottom: spacing.xl, gap: spacing.lg, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
   hero: {

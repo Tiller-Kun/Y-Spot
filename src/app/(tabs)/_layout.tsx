@@ -29,7 +29,8 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Discover', headerShown: false, tabBarIcon: tabIcon('compass-outline') }} />
       <Tabs.Screen name="map" options={{ title: 'Campus Map', tabBarLabel: 'Map', tabBarIcon: tabIcon('map-outline') }} />
-      <Tabs.Screen name="saved" options={{ title: 'Saved', tabBarIcon: tabIcon('star-outline') }} />
+      {/* The route stays /saved so existing links keep working; the tab shows recent activity and saved spots. */}
+      <Tabs.Screen name="saved" options={{ title: 'Activity', tabBarIcon: tabIcon('time-outline') }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: tabIcon('person-outline') }} />
     </Tabs>
   );

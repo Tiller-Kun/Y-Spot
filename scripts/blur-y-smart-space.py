@@ -1,9 +1,7 @@
-"""One-off: blur the faces in the bundled Y Smart Space photo (spot 'y-smart-space').
+"""One-off: blur the faces in Y Smart Space's second bundled photo (spot 'y-smart-space').
 
 Reads the clean original from assets/spots/unblurred/ (git-ignored, never bundled) and writes the
-two files the app uses:
-  assets/spots/originals/y-smart-space.jpg  full photo: spot detail header and full-screen viewer
-  assets/spots/y-smart-space.jpg            288x432 crop: home-screen SpotCard thumbnail
+file the app uses: assets/spots/originals/y-smart-space-2.jpg
 
 Each face gets a Gaussian blur inside an ellipse fitted to it, with a feathered edge, and the blur
 strength scales with the face size (small faces in the background only need a light blur).
@@ -20,12 +18,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'assets/spots/unblurred/y-smart-space.jpg'
-FULL_OUT = ROOT / 'assets/spots/originals/y-smart-space.jpg'
-THUMB_OUT = ROOT / 'assets/spots/y-smart-space.jpg'
-
-# Thumbnail: a 2:3 region around the left desk, then 3x the 96x144 card thumbnail.
-THUMB_BOX = (300, 480, 700, 1080)
-THUMB_SIZE = (288, 432)
+FULL_OUT = ROOT / 'assets/spots/originals/y-smart-space-2.jpg'
 
 # (centre x, centre y, half-width, half-height) of each visible face, in original pixels.
 FACES = [
@@ -76,8 +69,7 @@ def main() -> None:
     print(f'Blurred {len(FACES)} faces (changed area: {changed}).')
 
     img.save(FULL_OUT, 'JPEG', quality=80, optimize=True, progressive=True)
-    img.crop(THUMB_BOX).resize(THUMB_SIZE, Image.LANCZOS).save(THUMB_OUT, 'JPEG', quality=80, optimize=True, progressive=True)
-    print(f'Wrote {FULL_OUT.relative_to(ROOT)} {img.size} and {THUMB_OUT.relative_to(ROOT)} {THUMB_SIZE}.')
+    print(f'Wrote {FULL_OUT.relative_to(ROOT)} {img.size}.')
 
 
 if __name__ == '__main__':

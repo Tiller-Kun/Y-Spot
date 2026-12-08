@@ -9,7 +9,7 @@ import { NOISE_DISPLAY_LEVELS, noiseStyles } from '@/constants/labels';
 import { colors, font, radius, spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/useNow';
 import { useCampus, useFilters } from '@/state/AppProviders';
-import { filterSpots, type SpotFilters } from '@/utils/filterSpots';
+import { filterSpots, MAX_GROUP_SIZE, type SpotFilters } from '@/utils/filterSpots';
 
 type AmenityKey = keyof Pick<SpotFilters, 'outlets' | 'restroom' | 'food' | 'discussionRooms'>;
 
@@ -28,6 +28,7 @@ export default function FiltersScreen() {
 
   const departments = useMemo(() => [...new Set(spots.flatMap((s) => s.departments))].sort(), [spots]);
   const matchCount = filterSpots(spots, filters, now).length;
+  const groupSize = Math.min(filters.groupSize, MAX_GROUP_SIZE);
 
   return (
     <View style={styles.screen}>
@@ -47,9 +48,17 @@ export default function FiltersScreen() {
 
         <Section title="Group Size">
           <View style={styles.stepper}>
-            <StepButton label="−" onPress={() => updateFilters({ groupSize: Math.max(1, filters.groupSize - 1) })} />
-            <Text style={styles.stepValue}>{filters.groupSize}</Text>
-            <StepButton label="+" onPress={() => updateFilters({ groupSize: Math.min(12, filters.groupSize + 1) })} />
+            <StepButton
+              label="−"
+              disabled={groupSize <= 1}
+              onPress={() => updateFilters({ groupSize: Math.max(1, groupSize - 1) })}
+            />
+            <Text style={styles.stepValue}>{groupSize >= MAX_GROUP_SIZE ? `${MAX_GROUP_SIZE}+` : groupSize}</Text>
+            <StepButton
+              label="+"
+              disabled={groupSize >= MAX_GROUP_SIZE}
+              onPress={() => updateFilters({ groupSize: Math.min(MAX_GROUP_SIZE, groupSize + 1) })}
+            />
           </View>
         </Section>
 
@@ -108,9 +117,16 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   );
 }
 
-function StepButton({ label, onPress }: { label: string; onPress: () => void }) {
+function StepButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled: boolean }) {
   return (
-    <Pressable style={styles.stepButton} onPress={onPress} accessibilityRole="button" accessibilityLabel={label === '+' ? 'Increase' : 'Decrease'}>
+    <Pressable
+      style={[styles.stepButton, disabled && styles.stepButtonDisabled]}
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label === '+' ? 'Increase' : 'Decrease'}
+      accessibilityState={{ disabled }}
+    >
       <Text style={styles.stepButtonText}>{label}</Text>
     </Pressable>
   );
@@ -131,8 +147,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  stepButtonDisabled: { opacity: 0.35 },
   stepButtonText: { fontSize: 20, color: colors.primary, fontWeight: '600' },
-  stepValue: { fontSize: 18, fontWeight: '700', minWidth: 24, textAlign: 'center', color: colors.text },
+  stepValue: { fontSize: 18, fontWeight: '700', minWidth: 32, textAlign: 'center', color: colors.text },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing.xs },
   reset: { color: colors.primary, fontWeight: '600', textAlign: 'center' },
   footer: { padding: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border },

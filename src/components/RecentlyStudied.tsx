@@ -9,7 +9,7 @@ import { useCampus } from '@/state/AppProviders';
 import { useRecent, type StudyVisit } from '@/state/RecentProvider';
 import { timeAgo } from '@/utils/time';
 
-/** "Recently studied" on the Saved tab: a small card per spot with a personal ranking and notes. */
+/** "Recently studied" on the Activity tab: a small card per spot with a personal ranking and notes. */
 export function RecentlyStudied({ now }: { now: Date }) {
   const { visits } = useRecent();
   if (visits.length === 0) return null;

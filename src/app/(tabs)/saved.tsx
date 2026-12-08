@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/ScreenStates';
 import { RecentlyStudied } from '@/components/RecentlyStudied';
 import { SpotCard } from '@/components/SpotCard';
 import { colors, font, radius, spacing } from '@/constants/theme';
+import { CARD_GAP, useCardGrid } from '@/hooks/useCardGrid';
 import { useNow } from '@/hooks/useNow';
 import { submitSpotSuggestion } from '@/services/suggestions';
 import { useCampus, useSaved } from '@/state/AppProviders';
@@ -15,18 +16,22 @@ export default function SavedScreen() {
   const { spots } = useCampus();
   const { savedIds } = useSaved();
   const now = useNow();
+  const grid = useCardGrid();
   const savedSpots = spots.filter((s) => savedIds.includes(s.id));
 
   return (
     <FlatList
       data={savedSpots}
       keyExtractor={(s) => s.id}
-      renderItem={({ item }) => <SpotCard spot={item} now={now} />}
-      ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
+      key={grid.columns} // FlatList can't change numColumns on the fly
+      numColumns={grid.columns}
+      columnWrapperStyle={grid.columnWrapperStyle}
+      renderItem={({ item }) => <SpotCard spot={item} now={now} style={grid.cardStyle} />}
+      ItemSeparatorComponent={() => <View style={{ height: CARD_GAP }} />}
       ListHeaderComponent={
         <>
           <RecentlyStudied now={now} />
-          {savedSpots.length > 0 && <Text style={[font.heading, styles.heading]}>Your Spots</Text>}
+          {savedSpots.length > 0 && <Text style={[font.heading, styles.heading]}>Saved Spots</Text>}
         </>
       }
       ListEmptyComponent={

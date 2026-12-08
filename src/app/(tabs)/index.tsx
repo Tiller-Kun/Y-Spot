@@ -11,6 +11,7 @@ import { ErrorState, LoadingState } from '@/components/ScreenStates';
 import { SpotCard } from '@/components/SpotCard';
 import { INTENT_OPTIONS } from '@/constants/labels';
 import { colors, font, radius, spacing } from '@/constants/theme';
+import { CARD_GAP, useCardGrid } from '@/hooks/useCardGrid';
 import { useNow } from '@/hooks/useNow';
 import { useCampus, useFilters } from '@/state/AppProviders';
 import { countAdvancedFilters, filterSpots } from '@/utils/filterSpots';
@@ -21,6 +22,7 @@ export default function DiscoverScreen() {
   const { spots, source, loading, error, reload } = useCampus();
   const { filters, updateFilters } = useFilters();
   const now = useNow();
+  const grid = useCardGrid();
   // The sample-data notice starts as a popup; tapping it shrinks it to a small info icon (and back).
   const [noticeOpen, setNoticeOpen] = useState(true);
   const showNotice = source === 'sample';
@@ -105,7 +107,10 @@ export default function DiscoverScreen() {
       <FlatList
         data={results}
         keyExtractor={(s) => s.id}
-        renderItem={({ item }) => <SpotCard spot={item} now={now} />}
+        key={grid.columns} // FlatList can't change numColumns on the fly
+        numColumns={grid.columns}
+        columnWrapperStyle={grid.columnWrapperStyle}
+        renderItem={({ item }) => <SpotCard spot={item} now={now} style={grid.cardStyle} />}
         ListHeaderComponent={header}
         ListEmptyComponent={
           <Pressable onPress={() => updateFilters({ intent: 'all', query: '', openNow: false, outlets: false })}>
@@ -113,7 +118,7 @@ export default function DiscoverScreen() {
           </Pressable>
         }
         contentContainerStyle={styles.list}
-        ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
+        ItemSeparatorComponent={() => <View style={{ height: CARD_GAP }} />}
         keyboardShouldPersistTaps="handled"
       />
     );

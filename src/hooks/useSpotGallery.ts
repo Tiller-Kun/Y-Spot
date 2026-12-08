@@ -11,8 +11,8 @@ export interface GalleryPhoto {
 }
 
 /**
- * Every photo of a spot for the full-screen viewer: the cover first (the bundled photo, else the
- * spot's photoUrl), then everyone's shared photos and this phone's not-yet-uploaded ones, newest
+ * Every photo of a spot for the full-screen viewer: the cover first (the first bundled photo, else
+ * the spot's photoUrl), then any other bundled photos, then everyone's shared photos and this phone's not-yet-uploaded ones, newest
  * first. Same merge as the photo list on the Select screen.
  */
 export function useSpotGallery(spotId: string, photoUrl: string | null): GalleryPhoto[] {
@@ -21,9 +21,9 @@ export function useSpotGallery(spotId: string, photoUrl: string | null): Gallery
   const localPhotos = photosFor(spotId);
 
   return useMemo(() => {
-    const bundled = spotPhotos[spotId];
-    const cover: GalleryPhoto[] = bundled
-      ? [{ key: 'cover', source: bundled }]
+    const bundled = spotPhotos[spotId] ?? [];
+    const cover: GalleryPhoto[] = bundled.length
+      ? bundled.map((source, i) => ({ key: i === 0 ? 'cover' : `bundled-${i}`, source }))
       : photoUrl
         ? [{ key: 'cover', source: { uri: photoUrl } }]
         : [];

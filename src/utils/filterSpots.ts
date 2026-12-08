@@ -16,6 +16,9 @@ export interface SpotFilters {
   department: string | null;
 }
 
+/** Largest group size the filter goes up to, shown as "6+": bigger groups would match no spots. */
+export const MAX_GROUP_SIZE = 6;
+
 export const DEFAULT_FILTERS: SpotFilters = {
   intent: 'all',
   query: '',
@@ -53,7 +56,7 @@ export function filterSpots(spots: Spot[], f: SpotFilters, now: Date): Spot[] {
       if (f.openNow && !isOpenAt(s.hours, now)) return false;
       if (f.outlets && !s.amenities.outlets) return false;
       if (NOISE_LEVELS.indexOf(s.noise) > maxNoise) return false;
-      if (s.groupSize.max < f.groupSize) return false;
+      if (s.groupSize.max < Math.min(f.groupSize, MAX_GROUP_SIZE)) return false;
       if (f.restroom && !s.amenities.restroom) return false;
       if (f.food && !s.amenities.food) return false;
       if (f.discussionRooms && !s.amenities.discussionRooms) return false;

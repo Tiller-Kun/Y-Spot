@@ -8,9 +8,12 @@ import type { Building } from '../types/spot';
 // Relative imports only: scripts/generate-seed.mts loads this file with plain Node.
 
 export const sampleBuildings: Building[] = [
-  { id: 'underwood-hall', name: 'Underwood Hall', nameKo: '언더우드관', mapX: 0.2849, mapY: 0.2963 },
+  // Id kept from when this pin was Underwood Hall; it now marks the courtyard in front of it.
+  { id: 'underwood-hall', name: 'Underwood Courtyard', nameKo: '언더우드관 앞뜰', mapX: 0.2837, mapY: 0.35 },
   { id: 'engineering-hall', name: 'Engineering Halls', nameKo: '공학관', mapX: 0.1375, mapY: 0.8079 },
   { id: 'central-library', name: 'Central Library', nameKo: '중앙도서관', mapX: 0.197, mapY: 0.5976 },
+  // Just north of the Central Library, beside Baekyang-ro.
+  { id: 'baekyang-hall', name: 'Baekyang Hall', nameKo: '백양관', mapX: 0.224, mapY: 0.4880 },
   { id: 'student-union', name: 'Student Union', nameKo: '학생회관', mapX: 0.338, mapY: 0.5957 },
   { id: 'learn-us', name: 'Learn Us', nameKo: '런어스', mapX: 0.2137, mapY: 0.6987 },
   { id: 'baekyang-ro', name: 'Baekyang-ro', nameKo: '백양로', mapX: 0.2478, mapY: 0.8443 },

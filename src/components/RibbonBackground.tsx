@@ -1,5 +1,5 @@
 import { memo, useEffect, useId, useMemo, useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, useWindowDimensions, View, type ViewProps } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { useTheme } from '@/state/ThemeProvider';
@@ -140,6 +140,22 @@ export const RibbonBackground = memo(function RibbonBackground({ ribbons = 'both
     </View>
   );
 });
+
+/**
+ * Wrap text that sits straight on the ribbons (not inside a card) in this: a soft patch
+ * of background color with feathered edges, so the lines fade out behind the words
+ * instead of crossing them.
+ */
+export function RibbonClear({ style, ...props }: ViewProps) {
+  const { colors } = useTheme();
+  const veil = `${colors.background}B3`; // ~70% opaque
+  return (
+    <View
+      {...props}
+      style={[{ backgroundColor: veil, boxShadow: `0 0 18px 10px ${veil}`, borderRadius: 12 }, style]}
+    />
+  );
+}
 
 /**
  * True when the user asked for less transparency or more contrast: iOS Reduce Transparency

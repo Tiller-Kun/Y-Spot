@@ -3,6 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs, useSegments } from 'expo-router';
 import { StyleSheet, View, type ColorValue } from 'react-native';
 
+import { HeaderTitle } from '@/components/HeaderBackButton';
 import { RibbonBackground } from '@/components/RibbonBackground';
 
 
@@ -39,6 +40,7 @@ export default function TabsLayout() {
           headerStyle: { backgroundColor: 'transparent' },
           headerShadowVisible: false,
           headerTitleStyle: { color: colors.text },
+          headerTitle: ({ children }) => <HeaderTitle large>{children}</HeaderTitle>,
           sceneStyle: sceneStyle(route.name, styles.scene),
         })}
       >

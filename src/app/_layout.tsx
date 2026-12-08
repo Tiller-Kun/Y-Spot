@@ -2,7 +2,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-import { HeaderBackButton } from "@/components/HeaderBackButton";
+import { HeaderBackButton, HeaderTitle } from "@/components/HeaderBackButton";
 import { StartupGate } from "@/components/StartupGate";
 import { AppProviders } from "@/state/AppProviders";
 import { ThemeProvider, useTheme } from "@/state/ThemeProvider";
@@ -33,6 +33,7 @@ function ThemedStack() {
               headerStyle: { backgroundColor: colors.background },
               headerShadowVisible: false,
               headerTitleStyle: { color: colors.text },
+              headerTitle: ({ children }) => <HeaderTitle>{children}</HeaderTitle>,
               contentStyle: { backgroundColor: colors.background },
             }}
           >
@@ -43,7 +44,8 @@ function ThemedStack() {
             />
             <Stack.Screen
               name="select/[id]"
-              options={{ title: "Select Spot", presentation: "modal" }}
+              // Modals have no back button on the web (and no swipe-down), so add ours.
+              options={{ title: "Select Spot", presentation: "modal", headerLeft: () => <HeaderBackButton /> }}
             />
             <Stack.Screen
               name="filters"

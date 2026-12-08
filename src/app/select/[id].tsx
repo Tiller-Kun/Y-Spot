@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Platform, Pressable, ScrollView, View } from 'react-native';
 
-import { RibbonBackground } from '@/components/RibbonBackground';
+import { RibbonBackground, RibbonClear } from '@/components/RibbonBackground';
 import { EmptyState } from '@/components/ScreenStates';
 import { Text } from '@/components/Text';
 import { radius, spacing } from '@/constants/theme';
@@ -158,10 +158,10 @@ export default function SelectSpotScreen() {
       <View style={styles.scroll}>
         <RibbonBackground />
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-          <View style={{ gap: 2 }}>
+          <RibbonClear style={{ gap: 2 }}>
             <Text style={font.title}>{spot.name}</Text>
             <Text style={font.caption}>Sharing a photo is optional. Tap Study Here when you’re ready to settle in.</Text>
-          </View>
+          </RibbonClear>
 
           <View style={styles.card}>
             <Text style={font.heading}>Share A Photo (Optional)</Text>

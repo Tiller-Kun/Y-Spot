@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Chip } from '@/components/Chip';
 import { ErrorState, LoadingState } from '@/components/ScreenStates';
 import { SpotCard } from '@/components/SpotCard';
+import { RibbonClear } from '@/components/RibbonBackground';
 import { INTENT_OPTIONS } from '@/constants/labels';
 import { radius, spacing } from '@/constants/theme';
 import { CARD_GAP, useCardGrid } from '@/hooks/useCardGrid';
@@ -36,7 +37,9 @@ export default function DiscoverScreen() {
 
   const header = (
     <View style={styles.header}>
-      <Text style={font.title}>Where Do You Want To Study?</Text>
+      <RibbonClear>
+        <Text style={font.title}>Where Do You Want To Study?</Text>
+      </RibbonClear>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
         {INTENT_OPTIONS.map((option) => (
@@ -85,9 +88,11 @@ export default function DiscoverScreen() {
       )}
 
       <View style={styles.captionRow}>
-        <Text style={[font.caption, styles.captionText]}>
-          {results.length} {results.length === 1 ? 'spot' : 'spots'} · {openCount} open now
-        </Text>
+        <RibbonClear style={styles.captionText}>
+          <Text style={font.caption}>
+            {results.length} {results.length === 1 ? 'spot' : 'spots'} · {openCount} open now
+          </Text>
+        </RibbonClear>
         {showNotice && !noticeOpen && (
           <Pressable
             onPress={() => setNoticeOpen(true)}

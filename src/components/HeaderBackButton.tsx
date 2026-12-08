@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable } from 'react-native';
 
+import { RibbonClear } from '@/components/RibbonBackground';
 import { Text } from '@/components/Text';
 import { spacing } from '@/constants/theme';
 import { makeStyles, useTheme } from '@/state/ThemeProvider';
@@ -30,4 +31,21 @@ export function HeaderBackButton() {
 const useStyles = makeStyles(({ colors }) => ({
   button: { flexDirection: 'row', alignItems: 'center', paddingRight: spacing.md },
   label: { fontSize: 17, color: colors.text },
+  title: { fontSize: 17, fontWeight: '600', color: colors.text },
 }));
+
+/**
+ * Header title on a soft backdrop, so the ribbons behind transparent headers don't cross it.
+ * `large` uses the page-title style (as on Discover), for the main tabs.
+ */
+export function HeaderTitle({ children, large = false }: { children: string; large?: boolean }) {
+  const styles = useStyles();
+  const { font } = useTheme();
+  return (
+    <RibbonClear>
+      <Text style={large ? font.title : styles.title} numberOfLines={1} accessibilityRole="header">
+        {children}
+      </Text>
+    </RibbonClear>
+  );
+}
